@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TinyHouseReservations.DataAccess;
-using TinyHouseReservations.Models;
+using TinyHouseReservation.DataAccess;
+using TinyHouseReservation.Models;
 
-namespace TinyHouseReservations.Controllers
+namespace TinyHouseReservation.Controllers
 {
     public class EvController : Controller
     {
@@ -17,7 +17,6 @@ namespace TinyHouseReservations.Controllers
         [HttpPost]
         public IActionResult Ekle(Ev ev)
         {
-            // Ev Sahibi ID'sini session'dan al
             int? evSahibiID = HttpContext.Session.GetInt32("KullaniciID");
             if (evSahibiID == null)
                 return RedirectToAction("Giris", "Kullanici");
@@ -36,6 +35,7 @@ namespace TinyHouseReservations.Controllers
             var dashboard = _repo.GetDashboard(evSahibiID.Value);
             return View(dashboard);
         }
+
         public IActionResult Listele()
         {
             int? evSahibiID = HttpContext.Session.GetInt32("KullaniciID");
@@ -45,6 +45,7 @@ namespace TinyHouseReservations.Controllers
             var evler = _repo.GetEvlerByEvSahibiID(evSahibiID.Value);
             return View(evler);
         }
+
         [HttpGet]
         public IActionResult Duzenle(int id)
         {
@@ -63,6 +64,7 @@ namespace TinyHouseReservations.Controllers
             _repo.Guncelle(ev);
             return RedirectToAction("Listele");
         }
+
         public IActionResult DurumDegistir(int id, bool aktifMi)
         {
             _repo.DurumGuncelle(id, aktifMi);
@@ -81,6 +83,17 @@ namespace TinyHouseReservations.Controllers
             return RedirectToAction("Listele");
         }
 
-
+        // *** Yeni Eklenen Detay Metodu ***
+        [HttpGet]
+        public IActionResult Detay(int id)
+        {
+            var ev = _repo.GetById(id);
+            if (ev == null)
+            {
+                return NotFound();
+            }
+            return View(ev);
+        }
     }
 }
+

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 
-namespace TinyHouseReservations.DataAccess
+namespace TinyHouseReservation.DataAccess
 {
     public class DatabaseHelper
     {
@@ -9,7 +9,7 @@ namespace TinyHouseReservations.DataAccess
         public DatabaseHelper()
         {
             // Buraya kendi SQL Server bağlantını yaz
-            _connectionString = "Server=CEREN\\SQLEXPRESS;Database=TinyHouseDb;Trusted_Connection=True;TrustServerCertificate=True;";
+            _connectionString = "Server=localhost;Database=TinyHouseDb;Trusted_Connection=True;TrustServerCertificate=True;";
         }
 
         public SqlConnection GetConnection()

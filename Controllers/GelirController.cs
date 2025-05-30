@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TinyHouseReservations.Models;
-using TinyHouseReservations.DataAccess;
+using TinyHouseReservation.Models;
+using TinyHouseReservation.DataAccess;
 
-namespace TinyHouseReservations.Controllers
+namespace TinyHouseReservation.Controllers
 {
     public class GelirController : Controller
     {

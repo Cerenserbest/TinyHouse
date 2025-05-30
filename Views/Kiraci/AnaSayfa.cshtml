@@ -1,0 +1,14 @@
+﻿@{
+    ViewData["Title"] = "Hoşgeldiniz";
+}
+
+<h2>Hoşgeldiniz!</h2>
+<p>Kiracı olarak sisteme giriş yaptınız.</p>
+
+<div>
+    <a asp-controller="Kiraci" asp-action="EvAra" class="btn btn-primary">Rezervasyon Yap</a>
+</div>
+
+<div style="margin-top:10px;">
+    <a asp-controller="Rezervasyon" asp-action="Gecmis" class="btn btn-secondary">Geçmiş Rezervasyonlarım</a>
+</div>

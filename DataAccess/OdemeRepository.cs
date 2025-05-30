@@ -1,7 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
-using TinyHouseReservations.Models;
-using System.Collections.Generic;
-using System;
+using TinyHouseReservation.DataAccess;
 using TinyHouseReservation.Models;
 
 namespace TinyHouseReservations.DataAccess

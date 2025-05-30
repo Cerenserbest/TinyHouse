@@ -1,45 +1,52 @@
-﻿@model List<TinyHouseReservations.Models.RezervasyonDetay>
+﻿@model List<TinyHouseReservation.Models.RezervasyonDetay>
 
-<h2>Rezervasyon Talepleri</h2>
+@{
+    ViewData["Title"] = "Rezervasyonlarım";
+}
 
-<table class="table table-bordered table-striped">
-    <thead class="thead-dark">
-        <tr>
-            <th>Ev</th>
-            <th>Kiracı</th>
-            <th>Başlangıç</th>
-            <th>Bitiş</th>
-            <th>Durum</th>
-            <th>Ödeme</th>
-            <th>İşlem</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model)
-        {
+<h2>Rezervasyonlarım</h2>
+
+@if (Model != null && Model.Count > 0)
+{
+    <table class="table table-striped table-hover">
+        <thead>
             <tr>
-                <td>@r.EvBaslik</td>
-                <td>@r.KiraciAdSoyad</td>
-                <td>@r.Baslangic.ToShortDateString()</td>
-                <td>@r.Bitis.ToShortDateString()</td>
-                <td>@r.Durum</td>
-                <td>@(r.OdemeDurumu ? "Ödendi" : "Bekliyor")</td>
-                <td>
-                    @if (r.Durum == "Beklemede")
-                    {
-                        <a href="/Rezervasyon/KabulEt/@r.RezervasyonID" class="btn btn-sm btn-success">Kabul Et</a>
-                        <a href="/Rezervasyon/Reddet/@r.RezervasyonID" class="btn btn-sm btn-danger">Reddet</a>
-                    }
-                    else
-                    {
-                        <span>-</span>
-                    }
-
-  
-                    <a href="/Rezervasyon/Detay/@r.RezervasyonID" class="btn btn-sm btn-outline-dark ms-1">Detay</a>
-                </td>
+                <th>Ev</th>
+                <th>Kiracı</th>
+                <th>Başlangıç Tarihi</th>
+                <th>Bitiş Tarihi</th>
+                <th>Durum</th>
+                <th>Ödeme Durumu</th>
+                <th>İşlemler</th>
             </tr>
-        }
-
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var rez in Model)
+            {
+                <tr>
+                    <td>@rez.EvBaslik</td>
+                    <td>@rez.EvBaslik</td>
+                    <td>@rez.KiraciAdSoyad</td>
+                    <td>@rez.Baslangic.ToShortDateString()</td>
+                    <td>@rez.Bitis.ToShortDateString()</td>
+                    <td>@(rez.Durum)</td>
+                    <td>
+                        @if (rez.Durum == "Beklemede")
+                        {
+                            <a asp-action="KabulEt" asp-route-id="@rez.RezervasyonID" class="btn btn-success btn-sm me-1">Kabul Et</a>
+                            <a asp-action="Reddet" asp-route-id="@rez.RezervasyonID" class="btn btn-danger btn-sm">Reddet</a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">İşlem Yok</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info">Henüz rezervasyon bulunmamaktadır.</div>
+}

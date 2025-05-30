@@ -1,0 +1,28 @@
+﻿@model TinyHouseReservation.Models.Rezervasyon
+
+<h2>Rezervasyon Onay Ekranı</h2>
+
+<p><strong>Ev:</strong> @Model.EvBaslik</p>
+
+<form method="post" action="/Rezervasyon/OnaylaRezervasyon">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="EvID" value="@Model.EvID" />
+
+    <div class="mb-3">
+        <label for="BaslangicTarihi" class="form-label"><strong>Başlangıç Tarihi:</strong></label>
+        <input type="date" class="form-control" id="BaslangicTarihi" name="BaslangicTarihi"
+               value="@Model.BaslangicTarihi.ToString("yyyy-MM-dd")" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="BitisTarihi" class="form-label"><strong>Bitiş Tarihi:</strong></label>
+        <input type="date" class="form-control" id="BitisTarihi" name="BitisTarihi"
+               value="@Model.BitisTarihi.ToString("yyyy-MM-dd")" required />
+    </div>
+
+    <button type="submit" class="btn btn-success">Rezervasyonu Onayla</button>
+</form>
+
+
+

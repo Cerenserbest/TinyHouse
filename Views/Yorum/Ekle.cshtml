@@ -1,0 +1,50 @@
+﻿@model TinyHouseReservation.Models.Yorum
+
+@{
+    ViewData["Title"] = "Yorum Ekle";
+}
+
+<h2>Yorum Ekle</h2>
+
+@if (ViewBag.HataMesaji != null)
+{
+    <div class="alert alert-danger">@ViewBag.HataMesaji</div>
+}
+
+<form asp-controller="Yorum" asp-action="Ekle" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="EvID" value="@Model.EvID" />
+    <input type="hidden" asp-for="RezervasyonID" value="@Model.RezervasyonID" />
+
+    <div class="form-group mb-3">
+        <label asp-for="Puan" class="form-label"></label>
+        <select asp-for="Puan" class="form-control" required>
+            <option value="">-- Puan Seçiniz --</option>
+            @for (int i = 1; i <= 5; i++)
+            {
+                if (Model.Puan == i)
+                {
+                    <option value="@i" selected="selected">@i</option>
+                }
+                else
+                {
+                    <option value="@i">@i</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="Puan" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="YorumMetni" class="form-label">Yorumunuz (opsiyonel)</label>
+        <textarea asp-for="YorumMetni" class="form-control" rows="4">@Model.YorumMetni</textarea>
+        <span asp-validation-for="YorumMetni" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Gönder</button>
+</form>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

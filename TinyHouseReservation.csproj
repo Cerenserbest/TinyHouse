@@ -8,6 +8,22 @@
 
   <ItemGroup>
     <Compile Remove="Controllers\AccountController.cs" />
+    <Compile Remove="Controllers\Class.cs" />
+    <Compile Remove="Controllers\Rezervasyon.cs" />
+    <Compile Remove="Controllers\Yorum.cs" />
+    <Compile Remove="DataAccess\BookingRepository.cshtml.cs" />
+    <Compile Remove="DataAccess\Yorum.cs" />
+    <Compile Remove="DataAccess\Yorum1.cs" />
+    <Compile Remove="DataAccess\YorumDetay1.cs" />
+    <Compile Remove="Models\Rezervasyon.cs" />
+    <Compile Remove="Models\YorumDetay.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="DataAccess\BookingRepository.cshtml" />
+    <Content Remove="Views\Ev\Index1.cshtml" />
+    <Content Remove="Views\Odeme\Odeme.cshtml" />
+    <Content Remove="Views\Rezervasyon\Odeme.cshtml" />
   </ItemGroup>
 
   <ItemGroup>

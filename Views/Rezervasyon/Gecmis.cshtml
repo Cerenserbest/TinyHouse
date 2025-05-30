@@ -1,0 +1,75 @@
+﻿@model List<TinyHouseReservation.Models.RezervasyonDetay>
+
+@{
+    ViewData["Title"] = "Rezervasyonlarım";
+}
+
+<h2>Rezervasyonlarım</h2>
+
+@if (ViewBag.Mesaj != null)
+{
+    <div class="alert alert-success">@ViewBag.Mesaj</div>
+}
+
+@if (ViewBag.Hata != null)
+{
+    <div class="alert alert-danger">@ViewBag.Hata</div>
+}
+
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Ev</th>
+            <th>Başlangıç Tarihi</th>
+            <th>Bitiş Tarihi</th>
+            <th>Durum</th>
+            <th>Ödeme Durumu</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.EvBaslik</td>
+                <td>@item.Baslangic.ToString("dd.MM.yyyy")</td>
+                <td>@item.Bitis.ToString("dd.MM.yyyy")</td>
+                <td>@item.Durum</td>
+                <td>
+                    @if (item.OdemeDurumu)
+                    {
+                        <span class="badge bg-success">Ödendi</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Ödenmedi</span>
+                    }
+                </td>
+                <td>
+                    @* Ödeme yapılmamış ve beklemede ise Ödemeyi Tamamla butonu *@
+                    @if (!item.OdemeDurumu && item.Durum == "Beklemede")
+                    {
+                        <form method="post" asp-action="OdemeTamamla" asp-controller="Rezervasyon" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="rezervasyonId" value="@item.RezervasyonID" />
+                            <button type="submit" class="btn btn-primary btn-sm">Ödemeyi Tamamla</button>
+                        </form>
+                    }
+                    @* İptal butonu (iptal değilse göster) *@
+                    @if (item.Durum != "İptal")
+                    {
+                        <form method="post" asp-action="Reddet" asp-controller="Rezervasyon" style="display:inline;" onsubmit="return confirm('Rezervasyonu iptal etmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.RezervasyonID" />
+                            <button type="submit" class="btn btn-danger btn-sm">İptal</button>
+                        </form>
+                    }
+                    @* Değiştir linki *@
+                    <a href="@Url.Action("Degistir", "Rezervasyon", new { id = item.RezervasyonID })" class="btn btn-warning btn-sm ms-1">Değiştir</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+

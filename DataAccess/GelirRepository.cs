@@ -1,10 +1,10 @@
 ﻿using Microsoft.Data.SqlClient;
-using TinyHouseReservations.Models;
+using TinyHouseReservation.Models;
 using System.Collections.Generic;
 using System;
-using TinyHouseReservations.Models;
+using TinyHouseReservation.Models;
 
-namespace TinyHouseReservations.DataAccess
+namespace TinyHouseReservation.DataAccess
 {
     public class GelirRepository
     {

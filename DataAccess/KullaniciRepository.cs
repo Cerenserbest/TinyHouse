@@ -1,12 +1,12 @@
 ﻿using Microsoft.Data.SqlClient;
 using System.Collections.Generic;
-using TinyHouseReservations.Models;
+using TinyHouseReservation.Models;
 
-namespace TinyHouseReservations.DataAccess
+namespace TinyHouseReservation.DataAccess
 {
     public class KullaniciRepository
     {
-        private readonly DatabaseHelper _db = new DatabaseHelper();
+        private readonly DatabaseHelper _db = new();
 
         public List<Kullanici> GetAll()
         {

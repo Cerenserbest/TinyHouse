@@ -1,0 +1,35 @@
+﻿@model TinyHouseReservation.Models.OdemeViewModel
+
+@{
+    ViewData["Title"] = "Ödeme Sayfası";
+}
+
+<h2>Ödeme Sayfası</h2>
+
+<div>
+    <p><strong>Ev:</strong> @Model.EvAdi</p>
+    <p><strong>Fiyat:</strong> @Model.EvFiyati.ToString("C")</p>
+</div>
+
+<form asp-action="OdemeTamamla" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="rezervasyonId" value="@Model.RezervasyonID" />
+
+    <div>
+        <label for="KartNumarasi">Kredi Kartı Numarası:</label><br />
+        <input type="text" id="KartNumarasi" name="odemeModel.KartNumarasi" required maxlength="16" minlength="16" pattern="\d{16}" placeholder="1234 5678 9012 3456" />
+    </div>
+
+    <div>
+        <label for="SonKullanmaTarihi">Son Kullanma Tarihi (AA/YY):</label><br />
+        <input type="text" id="SonKullanmaTarihi" name="odemeModel.SonKullanmaTarihi" required pattern="(0[1-9]|1[0-2])\/\d{2}" placeholder="MM/YY" />
+    </div>
+
+    <div>
+        <label for="CVV">CVV:</label><br />
+        <input type="text" id="CVV" name="odemeModel.CVV" required maxlength="3" minlength="3" pattern="\d{3}" placeholder="123" />
+    </div>
+
+    <br />
+    <button type="submit">Ödemeyi Tamamla</button>
+</form>

@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TinyHouseReservations.DataAccess;  // Kullanıcı verisi için repository
-using TinyHouseReservations.Models;     // Kullanıcı modelini kullanabilmek için
+using TinyHouseReservation.DataAccess;  // Kullanıcı verisi için repository
+using TinyHouseReservation.Models;     // Kullanıcı modelini kullanabilmek için
 
-namespace TinyHouseReservations.Controllers
+namespace TinyHouseReservation.Controllers
 {
     public class HomeController : Controller
     {

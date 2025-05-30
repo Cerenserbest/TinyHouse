@@ -1,4 +1,4 @@
-﻿namespace TinyHouseReservations.Models
+﻿namespace TinyHouseReservation.Models
 {
     public class Ev
     {

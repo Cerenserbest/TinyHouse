@@ -3,13 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using TinyHouseReservation.Models;
-using TinyHouseReservations.Models;
+using TinyHouseReservation.Models;
 
-namespace TinyHouseReservations.DataAccess
+namespace TinyHouseReservation.DataAccess
 {
     public class EvRepository
     {
-        private readonly DatabaseHelper _db = new DatabaseHelper();
+        private readonly DatabaseHelper _db = new();
 
         public void Ekle(Ev ev)
         {

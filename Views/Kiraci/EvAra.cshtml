@@ -1,0 +1,67 @@
+﻿@model List<TinyHouseReservation.Models.Ev>
+
+@{
+    ViewData["Title"] = "Ev Ara";
+}
+
+<h2 class="mb-4">Evler</h2>
+
+<form method="get" asp-controller="Kiraci" asp-action="EvAra" class="row g-3 mb-4 align-items-end">
+    <div class="col-md-3">
+        <label for="minFiyat" class="form-label">Minimum Fiyat</label>
+        <input type="number" step="0.01" class="form-control" id="minFiyat" name="minFiyat" value="@ViewContext.HttpContext.Request.Query["minFiyat"]" placeholder="En düşük fiyat" />
+    </div>
+    <div class="col-md-3">
+        <label for="maxFiyat" class="form-label">Maksimum Fiyat</label>
+        <input type="number" step="0.01" class="form-control" id="maxFiyat" name="maxFiyat" value="@ViewContext.HttpContext.Request.Query["maxFiyat"]" placeholder="En yüksek fiyat" />
+    </div>
+    <div class="col-md-4">
+        <label for="konum" class="form-label">Konum</label>
+        <input type="text" class="form-control" id="konum" name="konum" value="@ViewContext.HttpContext.Request.Query["konum"]" placeholder="Şehir, ilçe..." />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Ara</button>
+    </div>
+</form>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Başlık</th>
+                    <th>Fiyat (₺)</th>
+                    <th>Konum</th>
+                    <th>Açıklama</th>
+                    <th>İşlemler</th> <!-- Yeni sütun -->
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ev in Model)
+                {
+                    <tr>
+                        <td>@ev.Baslik</td>
+                        <td>@ev.Fiyat.ToString("N2")</td>
+                        <td>@ev.Konum</td>
+                        <td>@ev.Aciklama</td>
+                        <td>
+                            <a asp-controller="Ev" asp-action="Detay" asp-route-id="@ev.EvID" class="btn btn-info btn-sm me-2">
+                                Evi İncele
+                            </a>
+                            <a asp-controller="Rezervasyon" asp-action="Yeni" asp-route-evID="@ev.EvID" class="btn btn-success btn-sm">
+                                Rezerve Et
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info" role="alert">
+        Gösterilecek ev bulunamadı.
+    </div>
+}

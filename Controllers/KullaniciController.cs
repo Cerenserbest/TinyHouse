@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TinyHouseReservations.DataAccess;
-using TinyHouseReservations.Models;
+using TinyHouseReservation.DataAccess;
+using TinyHouseReservation.Models;
 
-namespace TinyHouseReservations.Controllers
+namespace TinyHouseReservation.Controllers
 {
     public class KullaniciController : Controller
     {
@@ -45,7 +45,7 @@ namespace TinyHouseReservations.Controllers
                 {
                     case 1: return RedirectToAction("Index", "Admin");
                     case 2: return RedirectToAction("Index", "Ev");
-                    case 3: return RedirectToAction("Index", "Rezervasyon");
+                    case 3: return RedirectToAction("Index", "Kiraci");
                 }
             }
 

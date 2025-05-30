@@ -1,0 +1,46 @@
+﻿@model TinyHouseReservation.Models.Ev
+
+@{
+    ViewData["Title"] = "Ev Detayları - " + Model.Baslik;
+}
+
+<h2>@Model.Baslik</h2>
+
+<div class="mb-3">
+    <img src="@Model.GorselYolu" alt="@Model.Baslik" class="img-fluid" />
+</div>
+
+<table class="table table-bordered">
+    <tbody>
+        <tr>
+            <th>Fiyat</th>
+            <td>@Model.Fiyat.ToString("N2") ₺</td>
+        </tr>
+        <tr>
+            <th>Konum</th>
+            <td>@Model.Konum</td>
+        </tr>
+        <tr>
+            <th>Açıklama</th>
+            <td>@Model.Aciklama</td> <!-- Düzeltildi -->
+        </tr>
+        <tr>
+            <th>Durum</th>
+            <td>@Model.Durum</td> <!-- Düzeltildi -->
+        </tr>
+    </tbody>
+</table>
+
+<a asp-controller="Rezervasyon" asp-action="Yeni" asp-route-evID="@Model.EvID" class="btn btn-success mb-2">
+    Bu Evi Rezerve Et
+</a>
+
+<!-- Yorum Yap Butonu -->
+<a asp-controller="Yorum" asp-action="Ekle" asp-route-evId="@Model.EvID" class="btn btn-primary mb-2">
+    Yorum Yap
+</a>
+
+<!-- Yorumları Görüntüle Butonu -->
+<a asp-controller="Yorum" asp-action="Listele" asp-route-evId="@Model.EvID" class="btn btn-secondary mb-2">
+    Yorumları Görüntüle
+</a>

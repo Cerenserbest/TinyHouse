@@ -1,0 +1,39 @@
+﻿@model TinyHouseReservation.Models.Rezervasyon
+
+@{
+    ViewData["Title"] = "Rezervasyon Değiştir";
+}
+
+<h2>Rezervasyon Değiştir</h2>
+
+@if (ViewBag.Hata != null)
+{
+    <div class="alert alert-danger">@ViewBag.Hata</div>
+}
+
+<form method="post" asp-action="Degistir">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="RezervasyonID" />
+    <input type="hidden" asp-for="KullaniciID" />
+
+    <div class="mb-3">
+        <label asp-for="BaslangicTarihi" class="form-label"></label>
+        <input asp-for="BaslangicTarihi" class="form-control" type="date" />
+        <span asp-validation-for="BaslangicTarihi" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BitisTarihi" class="form-label"></label>
+        <input asp-for="BitisTarihi" class="form-control" type="date" />
+        <span asp-validation-for="BitisTarihi" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+    <a asp-action="Gecmis" class="btn btn-secondary ms-2">İptal</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

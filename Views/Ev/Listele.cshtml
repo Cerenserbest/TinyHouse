@@ -1,4 +1,4 @@
-﻿@model List<TinyHouseReservations.Models.Ev>
+﻿@model List<TinyHouseReservation.Models.Ev>
 
 <h2>İlanlarım</h2>
 @if (TempData["SilmeHatasi"] != null)
@@ -8,7 +8,6 @@
     </div>
 }
 
-
 <table class="table table-bordered table-hover">
     <thead class="thead-dark">
         <tr>
@@ -17,6 +16,7 @@
             <th>Konum</th>
             <th>Durum</th>
             <th>İşlem</th>
+            <th>Yorumlar</th> <!-- Yeni sütun -->
         </tr>
     </thead>
     <tbody>
@@ -40,10 +40,15 @@
                         <a href="/Ev/DurumDegistir/@ev.EvID?aktifMi=true" class="btn btn-sm btn-outline-success">Aktife Al</a>
                     }
                 </td>
-
+                <td>
+                    <a asp-controller="Yorum" asp-action="Ekle" asp-route-evId="@ev.EvID" class="btn btn-sm btn-primary mb-1">
+                        Yorum Yap
+                    </a>
+                    <a asp-controller="Yorum" asp-action="Listele" asp-route-evId="@ev.EvID" class="btn btn-sm btn-secondary">
+                        Yorumları Görüntüle
+                    </a>
+                </td>
             </tr>
-
         }
-
     </tbody>
 </table>

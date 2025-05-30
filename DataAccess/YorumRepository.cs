@@ -1,7 +1,9 @@
-﻿using Microsoft.Data.SqlClient;
-using TinyHouseReservations.Models;
+﻿using System;
 using System.Collections.Generic;
-using System;
+using Microsoft.Data.SqlClient;
+using System.Data;
+using TinyHouseReservation.Models;
+using TinyHouseReservation.DataAccess;
 
 namespace TinyHouseReservations.DataAccess
 {
@@ -9,40 +11,80 @@ namespace TinyHouseReservations.DataAccess
     {
         private readonly DatabaseHelper _db = new DatabaseHelper();
 
-        public List<YorumDetay> GetByEvSahibiID(int evSahibiID)
+        // Yorum ekleme, başarılıysa true döner, hata mesajı out parametrede
+        public bool Ekle(Yorum yorum, out string hataMesaji)
         {
-            List<YorumDetay> yorumlar = new List<YorumDetay>();
+            hataMesaji = null;
+            try
+            {
+                using (var conn = _db.GetConnection())
+                {
+                    conn.Open();
 
-            using (SqlConnection conn = _db.GetConnection())
+                    string sql = @"
+                        INSERT INTO Yorum (EvID, KiraciID, Puan, YorumMetni, YorumTarihi, RezervasyonID)
+                        VALUES (@EvID, @KiraciID, @Puan, @YorumMetni, @YorumTarihi, @RezervasyonID)";
+
+                    using (var cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.Add("@EvID", SqlDbType.Int).Value = yorum.EvID;
+                        cmd.Parameters.Add("@KiraciID", SqlDbType.Int).Value = yorum.KiraciID;
+                        cmd.Parameters.Add("@Puan", SqlDbType.Int).Value = yorum.Puan;
+
+                        if (string.IsNullOrEmpty(yorum.YorumMetni))
+                            cmd.Parameters.Add("@YorumMetni", SqlDbType.Text).Value = DBNull.Value;
+                        else
+                            cmd.Parameters.Add("@YorumMetni", SqlDbType.Text).Value = yorum.YorumMetni;
+
+                        cmd.Parameters.Add("@YorumTarihi", SqlDbType.DateTime).Value = yorum.YorumTarihi;
+
+                        cmd.Parameters.Add("@RezervasyonID", SqlDbType.Int).Value = yorum.RezervasyonID;
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                hataMesaji = "Yorum eklenirken hata oluştu: " + ex.Message;
+                return false;
+            }
+        }
+
+        public List<Yorum> GetByEvId(int evId)
+        {
+            var liste = new List<Yorum>();
+
+            using (var conn = _db.GetConnection())
             {
                 conn.Open();
-                SqlCommand cmd = new SqlCommand(@"
-                    SELECT E.Baslik, K.Ad + ' ' + K.Soyad AS KiraciAdSoyad, 
-                           Y.Puan, Y.YorumMetni, Y.YorumTarihi
-                    FROM Yorum Y
-                    INNER JOIN Rezervasyon R ON Y.RezervasyonID = R.RezervasyonID
-                    INNER JOIN Ev E ON R.EvID = E.EvID
-                    INNER JOIN Kullanici K ON R.KiraciID = K.KullaniciID
-                    WHERE E.EvSahibiID = @id
-                    ORDER BY Y.YorumTarihi DESC", conn);
+                string sql = "SELECT * FROM Yorum WHERE EvID = @EvID ORDER BY YorumTarihi DESC";
 
-                cmd.Parameters.AddWithValue("@id", evSahibiID);
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
+                using (var cmd = new SqlCommand(sql, conn))
                 {
-                    yorumlar.Add(new YorumDetay
+                    cmd.Parameters.AddWithValue("@EvID", evId);
+                    using (var reader = cmd.ExecuteReader())
                     {
-                        EvBaslik = reader["Baslik"].ToString(),
-                        KiraciAdSoyad = reader["KiraciAdSoyad"].ToString(),
-                        Puan = Convert.ToInt32(reader["Puan"]),
-                        YorumMetni = reader["YorumMetni"].ToString(),
-                        YorumTarihi = Convert.ToDateTime(reader["YorumTarihi"])
-                    });
+                        while (reader.Read())
+                        {
+                            liste.Add(new Yorum
+                            {
+                                YorumID = (int)reader["YorumID"],
+                                EvID = (int)reader["EvID"],
+                                KiraciID = (int)reader["KiraciID"],
+                                Puan = (int)reader["Puan"],
+                                YorumMetni = reader["YorumMetni"] as string,
+                                YorumTarihi = (DateTime)reader["YorumTarihi"],
+                                RezervasyonID = reader["RezervasyonID"] != DBNull.Value ? (int)reader["RezervasyonID"] : 0
+                            });
+                        }
+                    }
                 }
             }
 
-            return yorumlar;
+            return liste;
         }
     }
 }
+
