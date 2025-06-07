@@ -1,4 +1,4 @@
-﻿namespace TinyHouseReservations.DataAccess
+﻿namespace TinyHouseReservation.DataAccess
 {
     public class YorumDetay
     {

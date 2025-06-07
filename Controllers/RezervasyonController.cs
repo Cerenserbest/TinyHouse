@@ -4,7 +4,7 @@ using System;
 using TinyHouseReservation.DataAccess;
 using TinyHouseReservation.DataAccess;
 using TinyHouseReservation.Models;
-using TinyHouseReservations.DataAccess;
+
 
 namespace TinyHouseReservations.Controllers
 {
@@ -229,7 +229,6 @@ namespace TinyHouseReservations.Controllers
 
             return View(rezervasyon);
         }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Degistir(Rezervasyon model)
@@ -248,7 +247,18 @@ namespace TinyHouseReservations.Controllers
 
             try
             {
-                _repo.Update(model);
+                var mevcut = _repo.GetById(model.RezervasyonID);
+
+                if (mevcut == null || mevcut.KullaniciID != kullaniciID.Value)
+                {
+                    TempData["Hata"] = "Rezervasyon bulunamadı veya size ait değil.";
+                    return RedirectToAction("Rezervasyonlarim");
+                }
+
+                mevcut.BaslangicTarihi = model.BaslangicTarihi;
+                mevcut.BitisTarihi = model.BitisTarihi;
+
+                _repo.Update(mevcut);
                 TempData["Mesaj"] = "Rezervasyon başarıyla güncellendi.";
                 return RedirectToAction("Rezervasyonlarim");
             }
@@ -258,8 +268,10 @@ namespace TinyHouseReservations.Controllers
                 return View(model);
             }
         }
+
     }
 }
+
 
 
 

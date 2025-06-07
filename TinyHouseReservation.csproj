@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Controllers\AccountController.cs" />
     <Compile Remove="Controllers\Class.cs" />
     <Compile Remove="Controllers\Rezervasyon.cs" />
     <Compile Remove="Controllers\Yorum.cs" />
@@ -15,7 +14,6 @@
     <Compile Remove="DataAccess\Yorum.cs" />
     <Compile Remove="DataAccess\Yorum1.cs" />
     <Compile Remove="DataAccess\YorumDetay1.cs" />
-    <Compile Remove="Models\Rezervasyon.cs" />
     <Compile Remove="Models\YorumDetay.cs" />
   </ItemGroup>
 

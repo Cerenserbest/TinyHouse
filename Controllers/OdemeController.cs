@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TinyHouseReservation.DataAccess;
 using TinyHouseReservation.Models;
-using TinyHouseReservations.DataAccess;
+using TinyHouseReservation.DataAccess;
 
 namespace TinyHouseReservations.Controllers
 {

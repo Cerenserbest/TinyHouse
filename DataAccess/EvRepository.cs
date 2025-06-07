@@ -1,4 +1,6 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using TinyHouseReservation.DataAccess;
+
+using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -181,7 +183,7 @@ namespace TinyHouseReservation.DataAccess
             }
         }
 
-        public bool Sil(int id)
+        public bool EvSil(int id)
         {
             using (SqlConnection conn = _db.GetConnection())
             {
@@ -208,6 +210,35 @@ namespace TinyHouseReservation.DataAccess
                 }
             }
         }
+        public List<Ev> TumEvleriGetir()
+        {
+            List<Ev> evler = new List<Ev>();
+
+            using (SqlConnection conn = _db.GetConnection())
+            {
+                conn.Open();
+                SqlCommand cmd = new SqlCommand("SELECT * FROM Ev", conn);
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    evler.Add(new Ev
+                    {
+                        EvID = (int)reader["EvID"],
+                        EvSahibiID = (int)reader["EvSahibiID"],
+                        Baslik = reader["Baslik"].ToString(),
+                        Aciklama = reader["Aciklama"].ToString(),
+                        Konum = reader["Konum"].ToString(),
+                        Fiyat = Convert.ToDecimal(reader["Fiyat"]),
+                        Durum = Convert.ToBoolean(reader["Durum"]),
+                        GorselYolu = reader["GorselYolu"].ToString()
+                    });
+                }
+            }
+
+            return evler;
+        }
+
 
     }
 }

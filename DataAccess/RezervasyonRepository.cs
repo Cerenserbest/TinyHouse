@@ -1,4 +1,6 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using TinyHouseReservation.DataAccess;
+
+using Microsoft.Data.SqlClient;
 using TinyHouseReservation.Models;
 using System;
 using System.Collections.Generic;
@@ -293,5 +295,72 @@ namespace TinyHouseReservation.DataAccess
                 }
             }
         }
+        public List<Rezervasyon> TumRezervasyonlariGetir()
+        {
+            var liste = new List<Rezervasyon>();
+            using (SqlConnection conn = _db.GetConnection())
+            {
+                conn.Open();
+                SqlCommand cmd = new SqlCommand(@"
+            SELECT R.*, K.Ad + ' ' + K.Soyad AS KullaniciAd, E.Baslik AS EvBaslik
+            FROM Rezervasyon R
+            INNER JOIN Kullanici K ON R.KiraciID = K.KullaniciID
+            INNER JOIN Ev E ON R.EvID = E.EvID", conn);
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    liste.Add(new Rezervasyon
+                    {
+                        RezervasyonID = (int)reader["RezervasyonID"],
+                        EvID = (int)reader["EvID"],
+                        KullaniciID = (int)reader["KiraciID"],
+                        BaslangicTarihi = Convert.ToDateTime(reader["BaslangicTarihi"]),
+                        BitisTarihi = Convert.ToDateTime(reader["BitisTarihi"]),
+                        Durum = reader["Durum"].ToString(),
+                        OdemeDurumu = Convert.ToBoolean(reader["OdemeDurumu"]),
+                        EvBaslik = reader["EvBaslik"].ToString(),
+                        KullaniciAd = reader["KullaniciAd"].ToString()
+                    });
+                }
+            }
+            return liste;
+        }
+        public void RezervasyonIptal(int id)
+        {
+            using (SqlConnection conn = _db.GetConnection())
+            {
+                conn.Open();
+                SqlCommand cmd = new SqlCommand("UPDATE Rezervasyon SET Durum = 'İptal' WHERE RezervasyonID = @id", conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.ExecuteNonQuery();
+            }
+        }
+        public Rezervasyon RezervasyonGetirById(int id)
+        {
+            using (SqlConnection conn = _db.GetConnection())
+            {
+                conn.Open();
+                SqlCommand cmd = new SqlCommand("SELECT * FROM Rezervasyon WHERE RezervasyonID = @id", conn);
+                cmd.Parameters.AddWithValue("@id", id);
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    return new Rezervasyon
+                    {
+                        RezervasyonID = (int)reader["RezervasyonID"],
+                        EvID = (int)reader["EvID"],
+                        KullaniciID = (int)reader["KiraciID"],
+                        BaslangicTarihi = Convert.ToDateTime(reader["BaslangicTarihi"]),
+                        BitisTarihi = Convert.ToDateTime(reader["BitisTarihi"]),
+                        Durum = reader["Durum"].ToString(),
+                        OdemeDurumu = Convert.ToBoolean(reader["OdemeDurumu"])
+                    };
+                }
+            }
+            return null;
+        }
+
     }
 }

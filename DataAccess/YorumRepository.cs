@@ -5,7 +5,7 @@ using System.Data;
 using TinyHouseReservation.Models;
 using TinyHouseReservation.DataAccess;
 
-namespace TinyHouseReservations.DataAccess
+namespace TinyHouseReservation.DataAccess
 {
     public class YorumRepository
     {

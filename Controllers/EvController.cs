@@ -73,7 +73,7 @@ namespace TinyHouseReservation.Controllers
 
         public IActionResult Sil(int id)
         {
-            bool silindi = _repo.Sil(id);
+            bool silindi = _repo.EvSil(id);
 
             if (!silindi)
             {

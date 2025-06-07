@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using System;
 using System.Linq;
 using TinyHouseReservation.Models;
-using TinyHouseReservations.DataAccess;
+using TinyHouseReservation.DataAccess;
 
 namespace TinyHouseReservations.Controllers
 {
@@ -22,8 +22,6 @@ namespace TinyHouseReservations.Controllers
             };
             return View(model);
         }
-
-        // POST: Yorum/Ekle
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Ekle(Yorum model)
@@ -36,6 +34,22 @@ namespace TinyHouseReservations.Controllers
             }
 
             model.KiraciID = kullaniciID.Value;
+
+            // Kendi evine yorum yapılmasını engelle
+            var evRepo = new EvRepository();
+            var ev = evRepo.GetById(model.EvID);
+
+            if (ev == null)
+            {
+                TempData["Hata"] = "Ev bulunamadı.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (ev.EvSahibiID == kullaniciID.Value)
+            {
+                TempData["Hata"] = "Kendi evinize yorum/puan veremezsiniz.";
+                return RedirectToAction("Index", "Home");
+            }
 
             if (!ModelState.IsValid)
             {
