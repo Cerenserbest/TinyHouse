@@ -1,34 +1,151 @@
 ﻿@model List<TinyHouseReservation.Models.Yorum>
 
 @{
+    Layout = "_TenantLayout";
     ViewData["Title"] = "Yorumlar";
 }
 
-<h2>Yorumlar</h2>
+<style>
+    body {
+        background-color: #f4f7f6; /* Daha yumuşak bir gri */
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
 
-@if (Model == null || Model.Count == 0)
-{
-    <p>Bu ev için henüz yorum yapılmamış.</p>
-}
-else
-{
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Puan</th>
-                <th>Yorum</th>
-                <th>Tarih</th>
-            </tr>
-        </thead>
-        <tbody>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-top: 20px;
+    }
+
+    .review-card {
+        background: white;
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 25px;
+        transition: transform 0.2s;
+        overflow: hidden;
+    }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .house-badge {
+        display: flex;
+        align-items: center;
+        background: #f8f9fa;
+        padding: 10px 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .ev-resim-mini {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-right: 12px;
+    }
+
+    .rating-badge {
+        background: #27ae60;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .review-body {
+        padding: 20px;
+    }
+
+    .review-text {
+        font-size: 1.05rem;
+        color: #34495e;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+
+    .review-date {
+        font-size: 0.85rem;
+        color: #95a5a6;
+    }
+
+    .host-reply {
+        background: #fdfdfd;
+        border-left: 4px solid #27ae60;
+        padding: 15px;
+        margin-top: 15px;
+        border-radius: 4px 12px 12px 4px;
+    }
+
+    .reply-title {
+        font-weight: bold;
+        color: #27ae60;
+        display: block;
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+    }
+
+    .empty-state {
+        padding: 100px 20px;
+        text-align: center;
+        color: #7f8c8d;
+    }
+</style>
+
+<div class="container">
+    <div class="page-header">
+        <a href="javascript:history.back()" class="btn btn-light shadow-sm" style="border-radius: 10px;">
+            <i class="fas fa-arrow-left"></i> ← Geri Dön
+        </a>
+        <h2 class="fw-bold mb-0">Yorumlarım</h2>
+        <div style="width: 100px;"></div>
+    </div>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="empty-state card shadow-sm">
+            <i class="fas fa-comment-slash fa-3x mb-3"></i>
+            <h4>Henüz yorum yapılmamış.</h4>
+            <p>Konaklamalarınızdan sonra yorumlarınız burada görünecektir.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
             @foreach (var yorum in Model)
             {
-                <tr>
-                    <td>@yorum.Puan / 5</td>
-                    <td>@yorum.YorumMetni</td>
-                    <td>@yorum.YorumTarihi.ToShortDateString()</td>
-                </tr>
+                <div class="col-md-10 offset-md-1">
+                    <div class="review-card card">
+                        <div class="house-badge">
+                            <img src="@(yorum.Ev?.GorselYolu ?? "/images/default-house.jpg")" alt="Tiny House" class="ev-resim-mini" />
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold">@yorum.Ev?.Baslik</h6>
+                                <span class="review-date">@yorum.YorumTarihi.ToLongDateString()</span>
+                            </div>
+                            <div class="rating-badge">
+                                @yorum.Puan / 5 ★
+                            </div>
+                        </div>
+
+                        <div class="review-body">
+                            <p class="review-text">"@yorum.YorumMetni"</p>
+
+                            @if (!string.IsNullOrEmpty(yorum.Yanit))
+                            {
+                                <div class="host-reply shadow-sm">
+                                    <span class="reply-title">Ev Sahibinin Yanıtı</span>
+                                    <p class="mb-0 text-muted italic">@yorum.Yanit</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
             }
-        </tbody>
-    </table>
-}
+        </div>
+    }
+</div>

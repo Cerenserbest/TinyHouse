@@ -1,0 +1,116 @@
+﻿@model TinyHouseReservation.Models.Kullanici
+
+@{
+    ViewData["Title"] = "Kayıt Ol";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TinyHouse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .dots-bg {
+            background-image: radial-gradient(#2d5f3f 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+            opacity: 0.05;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <div class="min-h-screen flex relative overflow-hidden">
+        <div class="absolute inset-0 dots-bg pointer-events-none"></div>
+
+        <div class="hidden lg:flex lg:w-1/2 xl:w-5/12 relative overflow-hidden shadow-2xl">
+            <div class="absolute inset-0">
+                <img src="https://images.unsplash.com/photo-1697037491746-8c206af749de?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
+                     class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#2D5F3F]/60 to-transparent"></div>
+            </div>
+            <div class="relative z-10 flex flex-col justify-end p-16 text-white">
+                <h1 class="text-5xl font-bold mb-4">Doğanın Kalbinde Yeriniz Hazır</h1>
+                <p class="text-lg text-white/90 font-light">Hesabınızı oluşturun ve TinyHouse dünyasına adım atın.</p>
+            </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center p-6 lg:p-12 z-10">
+            <div class="w-full max-w-xl">
+                <div class="bg-white/90 backdrop-blur-md rounded-[2.5rem] shadow-2xl p-8 lg:p-12 border border-white/20">
+
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-extrabold text-gray-900">Hesap Oluştur</h2>
+                        <p class="text-gray-500 text-sm mt-2">Lütfen platformdaki rolünüzü seçerek başlayın.</p>
+                    </div>
+                    @if (ViewBag.Hata != null)
+                    {
+                        <div class="mb-6 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-lg flex items-center gap-3 animate-pulse">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            </svg>
+                            <span class="text-sm font-semibold">@ViewBag.Hata</span>
+                        </div>
+                    }
+
+                    <form asp-action="Kayit" asp-controller="Kullanici" method="post" class="space-y-4">
+
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <label class="relative flex flex-col items-center p-3 border-2 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all border-gray-100 has-[:checked]:border-[#2D5F3F] has-[:checked]:bg-green-50">
+                                <input type="radio" name="RolID" value="1" class="hidden" />
+                                <span class="text-xs font-bold text-gray-800">Admin</span>
+                                <span class="text-[10px] text-gray-400">Yönetim</span>
+                            </label>
+                            <label class="relative flex flex-col items-center p-3 border-2 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all border-gray-100 has-[:checked]:border-[#2D5F3F] has-[:checked]:bg-green-50">
+                                <input type="radio" name="RolID" value="2" class="hidden" />
+                                <span class="text-xs font-bold text-gray-800">Ev Sahibi</span>
+                                <span class="text-[10px] text-gray-400">Kiralaya Ver</span>
+                            </label>
+                            <label class="relative flex flex-col items-center p-3 border-2 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all border-gray-100 has-[:checked]:border-[#2D5F3F] has-[:checked]:bg-green-50">
+                                <input type="radio" name="RolID" value="3" checked class="hidden" />
+                                <span class="text-xs font-bold text-gray-800">Kiracı</span>
+                                <span class="text-[10px] text-gray-400">Ev Kirala</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-1">Ad</label>
+                                <input asp-for="Ad" type="text" class="w-full px-4 py-3 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#2D5F3F]/10 focus:border-[#2D5F3F] bg-gray-50 outline-none transition-all text-sm" placeholder="Ahmet" required />
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-1">Soyad</label>
+                                <input asp-for="Soyad" type="text" class="w-full px-4 py-3 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#2D5F3F]/10 focus:border-[#2D5F3F] bg-gray-50 outline-none transition-all text-sm" placeholder="Yılmaz" required />
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-gray-400 uppercase ml-1">E-posta</label>
+                            <input name="email" type="email" class="w-full px-4 py-3 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#2D5F3F]/10 focus:border-[#2D5F3F] bg-gray-50 outline-none transition-all text-sm" placeholder="ornek@mail.com" required />
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-gray-400 uppercase ml-1">Şifre</label>
+                            <input name="sifre" type="password" class="w-full px-4 py-3 border border-gray-100 rounded-xl focus:ring-4 focus:ring-[#2D5F3F]/10 focus:border-[#2D5F3F] bg-gray-50 outline-none transition-all text-sm" placeholder="••••••••" required />
+                        </div>
+
+                        <button type="submit" class="w-full bg-[#2D5F3F] hover:bg-[#234a31] text-white py-4 rounded-xl font-bold transition-all shadow-lg transform hover:-translate-y-1 active:scale-95 mt-4">
+                            Kayıt Ol
+                        </button>
+                    </form>
+
+                    <div class="mt-8 text-center text-sm text-gray-500">
+                        Zaten üyeliğiniz var mı? <a asp-action="Giris" class="text-[#2D5F3F] font-bold hover:underline ml-1">Giriş Yap</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

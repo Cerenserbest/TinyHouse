@@ -1,49 +1,146 @@
 ﻿@model TinyHouseReservation.Models.Ev
 
-<h2>Ev Düzenle</h2>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "İlanı Düzenle";
+}
 
-<form method="post" asp-action="EvDuzenle">
-    <input type="hidden" asp-for="EvID" />
+<style>
+    .edit-card { background: white; border-radius: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: none; margin-bottom: 1.5rem; }
+    .custom-label { font-size: 0.85rem; font-weight: 700; color: #495057; margin-bottom: 8px; display: block; }
+    .form-control-custom { border-radius: 12px; border: 2px solid #eee; padding: 12px 15px; transition: all 0.3s; }
+    .form-control-custom:focus { border-color: #1a237e; box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.05); outline: none; }
+    .price-display-card { background: linear-gradient(135deg, #28a745, #1e7e34); color: white; border-radius: 16px; padding: 20px; text-align: center; }
+    .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
+    
+    /* Başarı Mesajı Animasyonu */
+    .alert-toast { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; border-radius: 15px; animation: slideIn 0.5s ease-out; }
+    @("@keyframes") slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+</style>
 
-    <div class="form-group">
-        <label asp-for="Baslik"></label>
-        <input asp-for="Baslik" class="form-control" />
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Aciklama"></label>
-        <textarea asp-for="Aciklama" class="form-control"></textarea>
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Konum"></label>
-        <input asp-for="Konum" class="form-control" />
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Fiyat"></label>
-        <input asp-for="Fiyat" class="form-control" />
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Durum"></label>
-        <input asp-for="Durum" type="checkbox" />
-        Aktif mi?
-    </div>
-
-    @if (ViewBag.ModelErrors != null)
-    {
-        <div class="alert alert-danger">
-            <ul>
-                @foreach (string error in ViewBag.ModelErrors)
-                {
-                    <li>@error</li>
-                }
-            </ul>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show alert-toast shadow-lg border-0" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+            <div>
+                <strong>Başarılı!</strong><br>
+                @TempData["SuccessMessage"]
+            </div>
         </div>
-    }
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 
-    <input type="hidden" asp-for="GorselYolu" value="@(Model.GorselYolu ?? "default.jpg")" />
+<div class="container-fluid py-4">
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <a href="/Admin/Ilanlar" class="text-decoration-none text-muted fw-medium">
+                <i class="bi bi-arrow-left me-2"></i> İlan Listesine Dön
+            </a>
+            <h2 class="fw-bold mt-2" style="color: #1a237e;">İlanı Düzenle</h2>
+        </div>
+    </div>
 
-    <button type="submit" class="btn btn-primary">Kaydet</button>
-</form>
+    <form method="post" asp-action="EvDuzenle">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="EvID" />
+        <input type="hidden" asp-for="GorselYolu" />
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="edit-card p-4">
+                    <h5 class="fw-bold mb-4 border-bottom pb-3"><i class="bi bi-pencil-square me-2"></i> İlan İçeriği</h5>
+                    
+                    <div class="mb-4">
+                        <label class="custom-label">İlan Başlığı</label>
+                        <input asp-for="Baslik" class="form-control form-control-custom fw-bold" placeholder="Evin başlığını giriniz" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="custom-label">Konum</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-2 border-end-0 rounded-start-3"><i class="bi bi-geo-alt"></i></span>
+                            <input asp-for="Konum" class="form-control form-control-custom border-start-0" placeholder="Şehir / İlçe" />
+                        </div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="custom-label">Detaylı Açıklama</label>
+                        <textarea asp-for="Aciklama" class="form-control form-control-custom" rows="10" placeholder="Evin özellikleri, olanakları vb..."></textarea>
+                    </div>
+                </div>
+
+                <div class="edit-card p-4 bg-light border-0">
+                    <h6 class="fw-bold text-muted mb-3">İlan Bilgi Özeti</h6>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <div class="p-3 bg-white rounded-3 shadow-sm text-center">
+                                <div class="text-muted small">İlan ID</div>
+                                <div class="fw-bold">#@Model.EvID</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-3 bg-white rounded-3 shadow-sm text-center">
+                                <div class="text-muted small">Son Güncelleme</div>
+                                <div class="fw-bold text-truncate">@DateTime.Now.ToString("dd.MM.yyyy")</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="p-3 bg-white rounded-3 shadow-sm text-center">
+                                <div class="text-muted small">Kategori</div>
+                                <div class="fw-bold">Tiny House</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="edit-card p-4">
+                    <h5 class="fw-bold mb-4"><i class="bi bi-cash-coin me-2"></i> Fiyatlandırma</h5>
+                    <div class="mb-4">
+                        <label class="custom-label">Gecelik Ücret (₺)</label>
+                        <input asp-for="Fiyat" class="form-control form-control-custom fw-bold fs-4 text-center border-primary" />
+                    </div>
+                    <div class="price-display-card shadow-sm">
+                        <small class="opacity-75 d-block mb-1">Hesaplanan Gecelik Fiyat</small>
+                        <span class="fs-2 fw-bold">₺ @Model.Fiyat.ToString("N0")</span>
+                    </div>
+                </div>
+
+                <div class="edit-card p-4">
+                    <h5 class="fw-bold mb-4"><i class="bi bi-eye me-2"></i> Görünürlük</h5>
+                    <div class="bg-light p-3 rounded-4 border border-2">
+                        <div class="form-check form-switch d-flex justify-content-between align-items-center p-0">
+                            <label class="fw-bold text-dark m-0" for="DurumSwitch">İlan Yayında mı?</label>
+                            <input class="form-check-input m-0" type="checkbox" asp-for="Durum" id="DurumSwitch">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-2">
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold mb-3 shadow">
+                        <i class="bi bi-save me-2"></i> Değişiklikleri Kaydet
+                    </button>
+                    <a href="/Admin/Ilanlar" class="btn btn-outline-secondary w-100 rounded-pill py-2">
+                        İptal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Mesajın 5 saniye sonra otomatik kapanması için
+        setTimeout(function() {
+            var alert = document.querySelector('.alert-toast');
+            if (alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    </script>
+}

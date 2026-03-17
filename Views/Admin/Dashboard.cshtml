@@ -1,114 +1,183 @@
 ﻿@{
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Admin Dashboard";
 }
 
-<h2>Admin Dashboard</h2>
-
-<div class="row">
-
-    <!-- Kullanıcılar -->
-    <div class="col-md-3">
-        <a href="/Admin/KullanicilariListele" style="text-decoration:none">
-            <div class="card bg-primary text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Toplam Kullanıcı</h5>
-                    <p class="card-text">@ViewBag.Toplam</p>
+<div class="container-fluid py-4">
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-4 rounded-4 h-100 position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-3 text-primary">
+                        <i class="bi bi-people-fill fs-4"></i>
+                    </div>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Toplam Kullanıcı</div>
+                <h2 class="fw-bold mt-1">@ViewBag.Toplam</h2>
+                <div class="progress mt-2" style="height: 4px;">
+                    <div class="progress-bar bg-primary" style="width: 70%"></div>
                 </div>
             </div>
-        </a>
-    </div>
+        </div>
 
-    <div class="col-md-3">
-        <a href="/Admin/KullanicilariListele?durum=aktif" style="text-decoration:none">
-            <div class="card bg-success text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Aktif Kullanıcı</h5>
-                    <p class="card-text">@ViewBag.Aktif</p>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="bg-success bg-opacity-10 p-3 rounded-3 text-success">
+                        <i class="bi bi-house-door-fill fs-4"></i>
+                    </div>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Toplam Ev</div>
+                <h2 class="fw-bold mt-1">@ViewBag.ToplamEv</h2>
+                <div class="small text-success mt-2">
+                    <i class="bi bi-check-circle-fill me-1"></i> @ViewBag.AktifEv Aktif İlan
                 </div>
             </div>
-        </a>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="bg-warning bg-opacity-10 p-3 rounded-3 text-warning">
+                        <i class="bi bi-calendar-check-fill fs-4"></i>
+                    </div>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Rezervasyonlar</div>
+                <h2 class="fw-bold mt-1">@ViewBag.ToplamRezervasyon</h2>
+                <div class="small text-muted mt-2">Sistemdeki tüm kayıtlar</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="bg-info bg-opacity-10 p-3 rounded-3 text-info">
+                        <i class="bi bi-cash-stack fs-4"></i>
+                    </div>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Toplam Gelir</div>
+                <h2 class="fw-bold mt-1">₺@ViewBag.ToplamOdeme.ToString("N0")</h2>
+                <div class="small text-muted mt-2">Net Tahsilat</div>
+            </div>
+        </div>
     </div>
 
-
-    <div class="col-md-3">
-        <a href="/Admin/KullanicilariListele?durum=pasif" style="text-decoration:none">
-            <div class="card bg-danger text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Pasif Kullanıcı</h5>
-                    <p class="card-text">@ViewBag.Pasif</p>
+    <div class="row mt-5 g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4 rounded-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold m-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Gelir ve Rezervasyon Analizi</h5>
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="loadChartData()">Verileri Yenile</button>
+                </div>
+                <div style="height: 350px;">
+                    <canvas id="adminDynamicChart"></canvas>
                 </div>
             </div>
-        </a>
-    </div>
+        </div>
 
-    <div class="col-md-3">
-        <a href="/Admin/KullanicilariListele?rol=admin" style="text-decoration:none">
-            <div class="card bg-warning text-dark mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Admin Sayısı</h5>
-                    <p class="card-text">@ViewBag.Admin</p>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4 rounded-4 h-100">
+                <h5 class="fw-bold mb-4"><i class="bi bi-activity me-2 text-primary"></i>Hızlı İstatistikler</h5>
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                        <span class="text-muted">Aktif Kullanıcı</span>
+                        <span class="badge bg-success rounded-pill">@ViewBag.Aktif</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                        <span class="text-muted">Pasif Kullanıcı</span>
+                        <span class="badge bg-danger rounded-pill">@ViewBag.Pasif</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                        <span class="text-muted">Yönetici Sayısı</span>
+                        <span class="badge bg-primary rounded-pill">@ViewBag.Admin</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                        <span class="text-muted">Pasif Evler</span>
+                        <span class="badge bg-secondary rounded-pill">@ViewBag.PasifEv</span>
+                    </div>
+                </div>
+                <div class="mt-auto pt-4">
+                    <a href="/Admin/Istatistik" class="btn btn-primary w-100 rounded-pill shadow-sm">
+                        Detaylı İstatistikler <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
                 </div>
             </div>
-        </a>
+        </div>
     </div>
-
-    <!-- Evler -->
-    <div class="col-md-3">
-        <a href="/Admin/EvleriListele" style="text-decoration:none">
-            <div class="card bg-info text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Toplam Ev</h5>
-                    <p class="card-text">@ViewBag.ToplamEv</p>
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="col-md-3">
-        <a href="/Admin/EvleriListele?durum=aktif" style="text-decoration:none">
-            <div class="card bg-success text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Aktif Ev</h5>
-                    <p class="card-text">@ViewBag.AktifEv</p>
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="col-md-3">
-        <a href="/Admin/EvleriListele?durum=pasif" style="text-decoration:none">
-            <div class="card bg-danger text-white mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Pasif Ev</h5>
-                    <p class="card-text">@ViewBag.PasifEv</p>
-                </div>
-            </div>
-        </a>
-    </div>
-
 </div>
 
-<a href="/Admin/Odemeler" class="text-decoration-none text-dark">
-    <div class="card bg-success text-white mb-3">
-        <div class="card-body">
-            <h5 class="card-title">Toplam Ödeme Tutarı</h5>
-            <p class="card-text">@ViewBag.ToplamOdeme ₺</p>
-        </div>
-    </div>
-</a>
-<a href="/Admin/Rezervasyonlar" class="text-decoration-none text-dark">
-    <div class="card bg-info text-white mb-3">
-        <div class="card-body">
-            <h5 class="card-title">Toplam Rezervasyon</h5>
-            <p class="card-text">@ViewBag.ToplamRezervasyon</p>
-        </div>
-    </div>
-</a>
-<a href="/Admin/KullanicilariListele" class="text-decoration-none text-dark">
-    <div class="card bg-primary text-white mb-3">
-        <div class="card-body">
-            <h5 class="card-title">Toplam Kullanıcı</h5>
-            <p class="card-text">@ViewBag.Toplam</p>
-        </div>
-    </div>
-</a>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let myChart;
+
+        async function loadChartData() {
+            try {
+                // Senin yazdığın AylikGrafikVerileri metoduna istek atıyoruz
+                const response = await fetch('/Admin/AylikGrafikVerileri');
+                const data = await response.json();
+
+                const ctx = document.getElementById('adminDynamicChart').getContext('2d');
+
+                if (myChart) {
+                    myChart.destroy();
+                }
+
+                myChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.aylar, // Dinamik Aylar (Ocak, Şubat...)
+                        datasets: [
+                            {
+                                label: 'Ödeme Toplamı (₺)',
+                                data: data.odemeToplamlari,
+                                backgroundColor: 'rgba(26, 35, 126, 0.8)',
+                                borderRadius: 8,
+                                yAxisID: 'y',
+                            },
+                            {
+                                label: 'Rezervasyon Sayısı',
+                                data: data.rezervasyonSayilari,
+                                type: 'line',
+                                borderColor: '#28a745',
+                                backgroundColor: '#28a745',
+                                borderWidth: 3,
+                                tension: 0.4,
+                                yAxisID: 'y1',
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { mode: 'index', intersect: false }
+                        },
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                grid: { display: false },
+                                title: { display: true, text: 'Tutar (₺)' }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                grid: { drawOnChartArea: false },
+                                title: { display: true, text: 'Adet' }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error("Grafik verileri yüklenirken hata oluştu:", error);
+            }
+        }
+
+        // Sayfa açıldığında verileri çek
+        document.addEventListener('DOMContentLoaded', loadChartData);
+    </script>
+}

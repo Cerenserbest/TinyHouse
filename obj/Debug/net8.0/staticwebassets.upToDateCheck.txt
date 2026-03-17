@@ -59,3 +59,9 @@ wwwroot\lib\jquery-validation\LICENSE.md
 wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.js
 wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.min.js
 wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+wwwroot\uploads\aydin.jpg
+wwwroot\uploads\ayvalık - balıkesir.jpg
+wwwroot\uploads\baraka.webp
+wwwroot\uploads\bodrum.jpg
+wwwroot\uploads\ChatGPT Image 27 May 2025 10_16_26.png
+wwwroot\uploads\ev.jpg

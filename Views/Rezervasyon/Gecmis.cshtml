@@ -1,75 +1,275 @@
 ﻿@model List<TinyHouseReservation.Models.RezervasyonDetay>
 
 @{
-    ViewData["Title"] = "Rezervasyonlarım";
+    ViewData["Title"] = "Seyahatlerim";
 }
 
-<h2>Rezervasyonlarım</h2>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-@if (ViewBag.Mesaj != null)
-{
-    <div class="alert alert-success">@ViewBag.Mesaj</div>
-}
+<style>
+    body {
+        background: #F8FAF9; /* Figma arka plan rengi */
+        font-family: 'Inter', sans-serif;
+    }
 
-@if (ViewBag.Hata != null)
-{
-    <div class="alert alert-danger">@ViewBag.Hata</div>
-}
+    .page-title {
+        color: #1F2937;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
 
-<table class="table table-bordered table-hover">
-    <thead class="table-light">
-        <tr>
-            <th>Ev</th>
-            <th>Başlangıç Tarihi</th>
-            <th>Bitiş Tarihi</th>
-            <th>Durum</th>
-            <th>Ödeme Durumu</th>
-            <th>İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.EvBaslik</td>
-                <td>@item.Baslangic.ToString("dd.MM.yyyy")</td>
-                <td>@item.Bitis.ToString("dd.MM.yyyy")</td>
-                <td>@item.Durum</td>
-                <td>
-                    @if (item.OdemeDurumu)
-                    {
-                        <span class="badge bg-success">Ödendi</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-warning text-dark">Ödenmedi</span>
-                    }
-                </td>
-                <td>
-                    @* Ödeme yapılmamış ve beklemede ise Ödemeyi Tamamla butonu *@
-                    @if (!item.OdemeDurumu && item.Durum == "Beklemede")
-                    {
-                        <form method="post" asp-action="OdemeTamamla" asp-controller="Rezervasyon" style="display:inline;">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="rezervasyonId" value="@item.RezervasyonID" />
-                            <button type="submit" class="btn btn-primary btn-sm">Ödemeyi Tamamla</button>
-                        </form>
-                    }
-                    @* İptal butonu (iptal değilse göster) *@
-                    @if (item.Durum != "İptal")
-                    {
-                        <form method="post" asp-action="Reddet" asp-controller="Rezervasyon" style="display:inline;" onsubmit="return confirm('Rezervasyonu iptal etmek istediğinize emin misiniz?');">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.RezervasyonID" />
-                            <button type="submit" class="btn btn-danger btn-sm">İptal</button>
-                        </form>
-                    }
-                    @* Değiştir linki *@
-                    <a href="@Url.Action("Degistir", "Rezervasyon", new { id = item.RezervasyonID })" class="btn btn-warning btn-sm ms-1">Değiştir</a>
-                </td>
-            </tr>
+    /* Modern Kart Tasarımı */
+    .res-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #E5E7EB;
+        transition: all 0.3s ease;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .res-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.05);
+            border-color: #D1D5DB;
         }
-    </tbody>
-</table>
 
+        /* Sol Durum Çizgisi */
+        .res-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+        }
 
+    .border-onaylandi::before {
+        background-color: #10B981;
+    }
+
+    .border-beklemede::before {
+        background-color: #F59E0B;
+    }
+
+    .border-iptal::before {
+        background-color: #EF4444;
+    }
+
+    /* Badge & Info Pill */
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .st-onaylandi {
+        background: #ECFDF5;
+        color: #065F46;
+    }
+
+    .st-beklemede {
+        background: #FFFBEB;
+        color: #92400E;
+    }
+
+    .st-iptal {
+        background: #FEF2F2;
+        color: #991B1B;
+    }
+
+    .info-pill {
+        background: #F9FAFB;
+        border: 1px solid #F3F4F6;
+        border-radius: 12px;
+        padding: 10px 15px;
+        height: 100%;
+    }
+
+    .label-mini {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #9CA3AF;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    /* Butonlar */
+    .btn-action {
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-pay {
+        background: #059669;
+        color: white;
+        border: none;
+    }
+
+        .btn-pay:hover {
+            background: #047857;
+            color: white;
+            transform: scale(1.02);
+        }
+
+    .btn-outline-custom {
+        border: 1.5px solid #E5E7EB;
+        background: white;
+        color: #4B5563;
+    }
+
+        .btn-outline-custom:hover {
+            border-color: #10B981;
+            color: #059669;
+            background: #F0FDF4;
+        }
+
+    .price-tag {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #111827;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="page-title mb-1">Rezervasyonlarım</h1>
+            <p class="text-muted mb-0">Tüm seyahat geçmişiniz tek bir ekranda.</p>
+        </div>
+        <a href="/" class="btn btn-outline-custom btn-action">
+            <i class="bi bi-arrow-left"></i> Ana Sayfaya Dön
+        </a>
+    </div>
+
+    @foreach (var item in Model)
+    {
+        var statusSlug = item.Durum?.Trim().ToLower() == "onaylandı" ? "onaylandi" :
+        (item.Durum?.Trim().ToLower() == "beklemede" ? "beklemede" : "iptal");
+
+        <div class="res-card border-@statusSlug p-4">
+            <div class="row g-4 align-items-center">
+
+                @* 1. Ev İkonu/Görseli *@
+                <div class="col-lg-1 col-md-2 text-center">
+                    <div class="rounded-circle bg-gray-50 border d-flex align-items-center justify-content-center mx-auto" style="width: 60px; height: 60px;">
+                        <i class="bi bi-house-door text-success fs-3"></i>
+                    </div>
+                </div>
+
+                @* 2. Ana Bilgiler *@
+                <div class="col-lg-8 col-md-10">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <h3 class="fw-bold text-dark mb-0">@item.EvBaslik</h3>
+                        <span class="status-badge st-@statusSlug">
+                            <i class="bi @(statusSlug == "onaylandi" ? "bi-check-circle" : statusSlug == "beklemede" ? "bi-clock" : "bi-x-circle")"></i>
+                            @item.Durum
+                        </span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <div class="info-pill">
+                                <span class="label-mini">Tarih Aralığı</span>
+                                <span class="fw-bold small text-dark">
+                                    <i class="bi bi-calendar3 text-success me-2"></i>
+                                    @item.Baslangic.ToString("dd.MM.yyyy") - @item.Bitis.ToString("dd.MM.yyyy")
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-pill">
+                                <span class="label-mini">Ödeme Durumu</span>
+                                @if (item.OdemeDurumu)
+                                {
+                                    <span class="text-success fw-bold small"><i class="bi bi-patch-check-fill me-2"></i>Ödendi</span>
+                                }
+                                else
+                                {
+                                    <span class="text-orange-600 fw-bold small"><i class="bi bi-exclamation-circle me-2"></i>Ödeme Bekliyor</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-pill">
+                                <span class="label-mini">Puan</span>
+                                <div class="text-warning small">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star text-muted"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* 3. İşlemler ve Fiyat *@
+                <div class="col-lg-3 border-start ps-lg-4">
+                    <div class="text-lg-end mb-3">
+                        <span class="label-mini">Toplam Tutar</span>
+                        @* Buradaki 12500 yerine @item.Fiyat gibi gerçek verini bağlayabilirsin *@
+                        <span class="price-tag">₺@((12500).ToString("N0"))</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        @if (!item.OdemeDurumu && item.Durum == "Beklemede")
+                        {
+                            <form method="post" asp-action="OdemeTamamla" asp-controller="Rezervasyon">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="rezervasyonId" value="@item.RezervasyonID" />
+                                <button type="submit" class="btn btn-pay btn-action w-100 shadow-sm">
+                                    <i class="bi bi-credit-card"></i> Ödeme Yap
+                                </button>
+                            </form>
+                        }
+
+                        <div class="d-flex gap-2">
+                            <a href="@Url.Action("Degistir", "Rezervasyon", new { id = item.RezervasyonID })" class="btn btn-outline-custom btn-action flex-grow-1">
+                                <i class="bi bi-pencil-square"></i> Düzenle
+                            </a>
+                            <button class="btn btn-outline-custom btn-action flex-grow-1">
+                                <i class="bi bi-chat-dots"></i> Yorum
+                            </button>
+                        </div>
+
+                        <button class="btn btn-link text-danger btn-sm mt-1 text-decoration-none fw-bold" style="font-size: 0.75rem;">
+                            <i class="bi bi-trash"></i> Rezervasyonu İptal Et
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* Yardım Kartı *@
+    <div class="mt-5 p-4 bg-white rounded-4 border border-dashed border-success d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-emerald-50 p-3 rounded-circle">
+                <i class="bi bi-headset text-success fs-4"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold mb-0">Desteğe mi ihtiyacınız var?</h6>
+                <p class="text-muted small mb-0">Yardım merkezimiz 7/24 hizmetinizde.</p>
+            </div>
+        </div>
+        <button class="btn btn-dark btn-action px-4">Destek Al</button>
+    </div>
+</div>

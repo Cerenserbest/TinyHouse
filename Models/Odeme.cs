@@ -2,6 +2,7 @@
 {
     public class Odeme
     {
+        public int RezervasyonID { get; set; }
         public int OdemeID { get; set; }
         public int KullaniciID { get; set; }
         public decimal Tutar { get; set; }

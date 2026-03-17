@@ -1,31 +1,206 @@
 ﻿@model List<TinyHouseReservation.Models.Odeme>
 
 @{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     ViewData["Title"] = "Ödeme Raporları";
+
+    // Basit istatistik hesaplamaları
+    var toplamGelir = Model.Sum(o => o.Tutar);
+    var islemSayisi = Model.Count;
 }
 
-<h2>Ödeme Raporları</h2>
+<style>
+    /* Finans Kartları */
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: none;
+        transition: transform 0.3s ease;
+    }
 
-<table class="table table-bordered table-striped">
-    <thead class="table-dark">
-        <tr>
-            <th>#</th>
-            <th>Kullanıcı ID</th>
-            <th>Tutar</th>
-            <th>Tarih</th>
-            <th>Ödeme Tipi</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var odeme in Model)
-        {
-            <tr>
-                <td>@odeme.OdemeID</td>
-                <td>@odeme.KullaniciID</td>
-                <td>@odeme.Tutar ₺</td>
-                <td>@odeme.OdemeTarihi.ToShortDateString()</td> @* Not: OdemeTarihi değilse Tarih *@
-                <td>@odeme.OdemeTipi</td>
-            </tr>
+        .stat-card:hover {
+            transform: translateY(-5px);
         }
-    </tbody>
-</table>
+
+    .icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    /* Tablo Tasarımı */
+    .payment-table-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .table thead th {
+        background-color: #f8f9fa;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+        padding: 1.2rem 1rem;
+        border: none;
+    }
+
+    .table tbody td {
+        padding: 1.2rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+        color: #1e293b;
+    }
+
+    /* Badge Stilleri */
+    .badge-completed {
+        background-color: #ecfdf5;
+        color: #10b981;
+        border: none;
+        font-weight: 600;
+    }
+
+    /* Arama Barı */
+    .filter-section {
+        background: white;
+        border-radius: 15px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold m-0" style="color: #1a237e;">Ödeme Raporları</h2>
+            <p class="text-muted small">Finansal işlemlerinizi ve gelir analizlerinizi takip edin.</p>
+        </div>
+        <a href="/Admin/Dashboard" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="bi bi-arrow-left me-2"></i> Dashboard'a Dön
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="icon-box bg-success-subtle text-success">
+                    <i class="bi bi-cash-stack fs-4"></i>
+                </div>
+                <div class="text-muted small fw-bold">TOPLAM GELİR</div>
+                <h3 class="fw-bold m-0 mt-1" style="color: #10b981;">₺ @toplamGelir.ToString("N2")</h3>
+                <div class="mt-2 small text-muted">Tüm zamanlar toplamı</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="icon-box bg-primary-subtle text-primary">
+                    <i class="bi bi-credit-card-2-front fs-4"></i>
+                </div>
+                <div class="text-muted small fw-bold">İŞLEM SAYISI</div>
+                <h3 class="fw-bold m-0 mt-1" style="color: #1a237e;">@islemSayisi</h3>
+                <div class="mt-2 small text-muted">Başarılı ödeme kaydı</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="icon-box bg-info-subtle text-info">
+                    <i class="bi bi-graph-up-arrow fs-4"></i>
+                </div>
+                <div class="text-muted small fw-bold">ORTALAMA İŞLEM</div>
+                <h3 class="fw-bold m-0 mt-1">₺ @(islemSayisi > 0 ? (toplamGelir / islemSayisi).ToString("N2") : "0")</h3>
+                <div class="mt-2 small text-muted">Ödeme başına ortalama</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" id="paymentSearch" class="form-control border-start-0 ps-0" placeholder="Kullanıcı ID veya İşlem ID ara...">
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-dark rounded-pill px-4" onclick="window.print()">
+                    <i class="bi bi-download me-2"></i> Raporu İndir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="payment-table-container">
+        <div class="table-responsive">
+            <table class="table mb-0" id="paymentTable">
+                <thead>
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Müşteri</th>
+                        <th>Tutar</th>
+                        <th>Tarih</th>
+                        <th>Ödeme Tipi</th>
+                        <th class="text-center">Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var odeme in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <span class="text-muted small font-monospace">ÖD-@odeme.OdemeID.ToString().PadLeft(5, '0')</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center me-2 fw-bold text-secondary" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                        U
+                                    </div>
+                                    <span class="fw-medium">Müşteri #@odeme.KullaniciID</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fw-bold text-success">₺ @odeme.Tutar.ToString("N2")</span>
+                            </td>
+                            <td>
+                                <span class="text-secondary small"><i class="bi bi-calendar3 me-1"></i> @odeme.OdemeTarihi.ToString("dd MMM yyyy")</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-credit-card text-primary"></i>
+                                    <span>@odeme.OdemeTipi</span>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge badge-completed rounded-pill px-3 py-2">
+                                    Tamamlandı
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Basit Arama Filtreleme
+        document.getElementById('paymentSearch').addEventListener('keyup', function () {
+            let value = this.value.toLowerCase();
+            let rows = document.querySelectorAll('#paymentTable tbody tr');
+
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
+            });
+        });
+    </script>
+}

@@ -1,100 +1,161 @@
-﻿@*
-    Bu dosya admin sayfaları için özel bir layout olarak kullanılacak.
-*@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Admin Panel - @ViewData["Title"]</title>
 
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --sidebar-bg: #1a237e; /* Figma'daki lacivert */
+            --main-bg: #f4f7f6;
+        }
+
         body {
-            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--main-bg);
+            display: flex;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Sidebar Stil */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .sidebar-brand {
+            padding: 25px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-link-custom {
+            padding: 12px 25px;
+            color: rgba(255,255,255,0.7);
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+            .nav-link-custom i {
+                margin-right: 12px;
+                font-size: 1.1rem;
+            }
+
+            .nav-link-custom:hover, .nav-link-custom.active {
+                background: rgba(255,255,255,0.1);
+                color: white;
+                border-left: 4px solid #007bff;
+            }
+
+        /* İçerik Alanı */
+        .wrapper {
+            flex: 1;
+            margin-left: 260px; /* Sidebar genişliği kadar boşluk */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 15px 40px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .main-content {
+            padding: 30px 40px;
+            flex: 1;
         }
 
         footer {
-            background-color: #f1f3f5;
-            padding: 15px 0;
-        }
-
-        .container {
             background: white;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgb(0 0 0 / 0.1);
-            margin-bottom: 40px;
-        }
-
-        .navbar-nav .nav-link.active {
-            font-weight: 600;
-            color: #0d6efd !important;
+            padding: 15px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            font-size: 0.85rem;
         }
     </style>
+
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="#">Admin Panel</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="adminNavbar">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link @((ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard") ? "active" : "")" href="/Admin/Dashboard">Dashboard</a>
-                    </li>
-                    @*
-                    <li class="nav-item">
-                        <a class="nav-link @((ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString().StartsWith("Kullanici") == true) ? "active" : "")" href="/Admin/Kullanicilar">Kullanıcılar</a>
-                    </li>/li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Ev/Ilanlar">İlanları Listele</a>
-                        *@
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Admin/Rezervasyonlar">Rezervasyonlar</a>
-                        <
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Admin/Ilanlar">İlanlar</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Admin/Odemeler">Ödeme Raporları</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Admin/Istatistik">📊 İstatistikler</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Admin/KullanicilariListele">Kullanıcı Listesi</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Admin/KullaniciEkle">Kullanıcı Ekle</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">Siteye Dön</a>
-                    </li>
-                </ul>
-            </div>
+    <div class="sidebar shadow">
+        <div class="sidebar-brand">
+            <i class="bi bi-house-fill me-2"></i> TinyHouse Yönetim
         </div>
-    </nav>
+        <nav class="mt-4 flex-grow-1">
+            <a href="/Admin/Dashboard" class="nav-link-custom @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="/Admin/Rezervasyonlar" class="nav-link-custom">
+                <i class="bi bi-calendar-event"></i> Rezervasyonlar
+            </a>
+            <a href="/Admin/Ilanlar" class="nav-link-custom">
+                <i class="bi bi-house-door"></i> İlanlar
+            </a>
+            <a href="/Admin/Odemeler" class="nav-link-custom">
+                <i class="bi bi-credit-card"></i> Ödeme Raporları
+            </a>
+            <a href="/Admin/Istatistik" class="nav-link-custom">
+                <i class="bi bi-bar-chart-line"></i> İstatistikler
+            </a>
+            <a href="/Admin/KullanicilariListele" class="nav-link-custom">
+                <i class="bi bi-people"></i> Kullanıcı Listesi
+            </a>
+            <a href="/Admin/KullaniciEkle" class="nav-link-custom">
+                <i class="bi bi-person-plus"></i> Kullanıcı Ekle
+            </a>
+        </nav>
 
-    <div class="container">
-        @RenderBody()
+        <div class="mb-4">
+            <a href="/Kullanici/Cikis" class="nav-link-custom text-danger fw-bold">
+                <i class="bi bi-box-arrow-right"></i> Çıkış Yap
+            </a>
+        </div>
     </div>
 
-    <footer class="text-center text-muted">
-        <hr />
-        <p>&copy; 2025 - TinyHouseReservation Admin</p>
-    </footer>
+    <div class="wrapper">
+        <header class="top-bar">
+            <div>
+                <h5 class="m-0 fw-bold">Admin Paneli</h5>
+                <small class="text-muted">Hoş geldiniz, Admin User</small>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-weight: bold;">AY</div>
+                <span class="small fw-semibold">admin@tinyhouse.com</span>
+            </div>
+        </header>
 
-    <!-- Bootstrap JS Bundle -->
+        <main class="main-content">
+            @RenderBody()
+        </main>
+
+        <footer>
+            <p class="mb-0 text-muted">&copy; 2026 - TinyHouseReservation Admin</p>
+        </footer>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

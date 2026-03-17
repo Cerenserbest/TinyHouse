@@ -1,32 +1,140 @@
 ﻿@model List<TinyHouseReservation.Models.OdemeDetay>
 
-<h2>💰 Ödeme Geçmişi</h2>
+@{
+    ViewData["Title"] = "Ödeme Geçmişi";
+}
 
-@if (!Model.Any())
-{
-    <p class="text-muted">Henüz ödeme yapılmamış.</p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Ev</th>
-                <th>Tutar (₺)</th>
-                <th>Tarih</th>
-                <th>Ödeme Tipi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var o in Model)
-            {
-                <tr>
-                    <td>@o.EvBaslik</td>
-                    <td>@o.Tutar</td>
-                    <td>@o.OdemeTarihi.ToShortDateString()</td>
-                    <td>@o.OdemeTipi</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<div class="min-h-screen bg-[#E3EAF0]">
+    <div class="bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">@ViewData["Title"]</h1>
+                    <p class="text-gray-500 text-sm">Kazançlarınızı ve işlem geçmişinizi buradan takip edebilirsiniz.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="javascript:history.back()"
+                       class="inline-flex items-center gap-2 px-5 h-11 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition-all shadow-sm text-sm font-medium">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Geri Dön
+                    </a>
+                    <a asp-controller="Ev" asp-action="Index"
+                       class="inline-flex items-center gap-2 px-5 h-11 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all shadow-md text-sm font-medium">
+                        <i data-lucide="home" class="w-4 h-4"></i> Ana Sayfaya Dön
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Toplam Kazanç</p>
+                        <p class="text-3xl font-bold text-gray-900">@(Model != null ? Model.Sum(x => x.ToplamFiyat).ToString("N2") : "0,00") ₺</p>
+                    </div>
+                    <div class="p-3 bg-emerald-50 rounded-xl text-emerald-600">
+                        <i data-lucide="wallet" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">İşlem Sayısı</p>
+                        <p class="text-3xl font-bold text-gray-900">@(Model?.Count ?? 0)</p>
+                    </div>
+                    <div class="p-3 bg-blue-50 rounded-xl text-blue-600">
+                        <i data-lucide="credit-card" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Son İşlem Tarihi</p>
+                        <p class="text-xl font-bold text-gray-900">
+                            @(Model != null && Model.Any() ? Model.Max(x => x.OdemeTarihi).ToString("dd.MM.yyyy") : "-")
+                        </p>
+                    </div>
+                    <div class="p-3 bg-purple-50 rounded-xl text-purple-600">
+                        <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50/50 border-b border-gray-100">
+                        <tr>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600 uppercase tracking-wider">Ev</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600 text-right uppercase tracking-wider">Günlük Fiyat</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600 text-right uppercase tracking-wider">Toplam Fiyat</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600 text-center uppercase tracking-wider">Tarih</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600 text-center uppercase tracking-wider">Ödeme Tipi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var o in Model)
+                            {
+                                <tr class="hover:bg-gray-50/50 transition-colors">
+                                    <td class="px-6 py-4 font-bold text-gray-900">@o.EvBaslik</td>
+
+                                    @* Günlük fiyat verisi VT'de olmadığı için buraya ana tutarı yazıyoruz *@
+                                    <td class="px-6 py-4 text-right text-gray-500 font-medium">
+                                        @o.Tutar.ToString("N2") ₺
+                                    </td>
+
+                                    @* Toplam Fiyat sütununda veriyi vurguluyoruz *@
+                                    <td class="px-6 py-4 text-right">
+                                        <span class="text-lg font-bold text-emerald-600">
+                                            @o.ToplamFiyat.ToString("N2") ₺
+                                        </span>
+                                    </td>
+
+                                    <td class="px-6 py-4 text-center text-gray-500 font-medium text-sm">
+                                        @o.OdemeTarihi.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                    <td class="px-6 py-4 text-center">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-xs font-bold uppercase tracking-tight">
+                                            <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> @o.OdemeTipi
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-6 p-5 bg-blue-50/50 rounded-2xl border border-blue-100 flex items-start gap-4">
+            <div class="p-2.5 bg-blue-100 rounded-xl text-blue-600 shrink-0">
+                <i data-lucide="info" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-blue-900 mb-0.5 text-sm">Ödeme Bilgilendirmesi</h3>
+                <p class="text-blue-800 text-xs leading-relaxed opacity-80">
+                    Rezervasyon bedelleri, misafir giriş yaptıktan 24 saat sonra hesabınıza yansıtılır.
+                    Detaylı raporlama için tarayıcınızın yazdır özelliğini kullanarak döküm alabilirsiniz.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>

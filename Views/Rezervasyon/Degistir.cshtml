@@ -4,36 +4,196 @@
     ViewData["Title"] = "Rezervasyon Değiştir";
 }
 
-<h2>Rezervasyon Değiştir</h2>
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
 
-@if (ViewBag.Hata != null)
-{
-    <div class="alert alert-danger">@ViewBag.Hata</div>
-}
+    /* Ana Kart Tasarımı */
+    .modify-card {
+        max-width: 650px;
+        margin: 50px auto;
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+        border: none;
+    }
 
-<form method="post" asp-action="Degistir">
-    @Html.AntiForgeryToken()
-    <input type="hidden" asp-for="RezervasyonID" />
-    <input type="hidden" asp-for="KullaniciID" />
+    /* Geri Butonu */
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        color: #6c757d;
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 25px;
+        transition: color 0.2s;
+    }
 
-    <div class="mb-3">
-        <label asp-for="BaslangicTarihi" class="form-label"></label>
-        <input asp-for="BaslangicTarihi" class="form-control" type="date" />
-        <span asp-validation-for="BaslangicTarihi" class="text-danger"></span>
+        .btn-back:hover {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+    /* Input Tasarımları */
+    .form-label {
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .custom-input {
+        height: 55px;
+        border-radius: 12px;
+        border: 2px solid #eee;
+        padding: 10px 15px;
+        transition: all 0.3s;
+    }
+
+        .custom-input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 4px rgba(0,123,255,0.1);
+            outline: none;
+        }
+
+    /* Özet Alanı (Mavi Şerit) */
+    .summary-ribbon {
+        background: linear-gradient(90deg, #f0f7ff 0%, #e0efff 100%);
+        border-radius: 16px;
+        padding: 20px;
+        margin-top: 30px;
+        border: 1px solid #cce3ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Butonlar */
+    .btn-update {
+        background-color: #007bff;
+        color: white;
+        border-radius: 50px;
+        padding: 15px;
+        font-weight: 700;
+        border: none;
+        transition: all 0.3s;
+    }
+
+        .btn-update:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+    .btn-cancel-custom {
+        background-color: transparent;
+        color: #6c757d;
+        border: 2px solid #ddd;
+        border-radius: 50px;
+        padding: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+        .btn-cancel-custom:hover {
+            background-color: #f8f9fa;
+            color: #333;
+            text-decoration: none;
+        }
+</style>
+
+<div class="container">
+    <div class="modify-card">
+        <a asp-action="Gecmis" asp-controller="Rezervasyon" class="btn-back">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" class="me-2" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+            Geri
+        </a>
+
+        <h1 class="fw-bold mb-2" style="color: #007bff;">Rezervasyon Tarihlerini Güncelle</h1>
+        <p class="text-muted mb-4">Lütfen yeni giriş ve çıkış tarihlerinizi seçiniz.</p>
+
+        @if (ViewBag.Hata != null)
+        {
+            <div class="alert alert-danger rounded-3">@ViewBag.Hata</div>
+        }
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+        <form method="post" asp-action="Degistir" asp-controller="Rezervasyon">
+            @Html.AntiForgeryToken()
+            @* Diğer gizli inputlar (RezervasyonID, EvID vs.) burada kalmaya devam etsin *@
+
+            @* Gizli Alanlar *@
+            <input type="hidden" asp-for="RezervasyonID" />
+            <input type="hidden" asp-for="KullaniciID" />
+            <input type="hidden" asp-for="EvID" />
+            <input type="hidden" asp-for="Durum" />
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="BaslangicTarihi" class="form-label">Başlangıç Tarihi</label>
+                    <input asp-for="BaslangicTarihi" class="form-control custom-input" type="date" id="checkIn" />
+                    <span asp-validation-for="BaslangicTarihi" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="BitisTarihi" class="form-label">Bitiş Tarihi</label>
+                    <input asp-for="BitisTarihi" class="form-control custom-input" type="date" id="checkOut" />
+                    <span asp-validation-for="BitisTarihi" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="summary-ribbon" id="summaryArea">
+                <div>
+                    <div class="small text-muted">Toplam Konaklama</div>
+                    <div class="fw-bold fs-4 text-primary" id="nightCount">0 Gece</div>
+                </div>
+                <div class="text-end text-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z" /><path d="M12 2a10 10 0 0 1 10 10h-10V2z" /><path d="M12 12L2.8 2.2" /><path d="M12 12L19 19" /></svg>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-4">
+                <div class="col-6">
+                    <a asp-action="Gecmis" asp-controller="Rezervasyon" class="btn-cancel-custom">İptal</a>
+                </div>
+                <div class="col-6">
+                    <button type="submit" class="btn btn-update w-100 shadow-sm">Güncelle</button>
+                </div>
+            </div>
+        </form>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="BitisTarihi" class="form-label"></label>
-        <input asp-for="BitisTarihi" class="form-control" type="date" />
-        <span asp-validation-for="BitisTarihi" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Güncelle</button>
-    <a asp-action="Gecmis" class="btn btn-secondary ms-2">İptal</a>
-</form>
+</div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        function calculateNights() {
+            const startVal = document.getElementById('checkIn').value;
+            const endVal = document.getElementById('checkOut').value;
+
+            if (startVal && endVal) {
+                const start = new Date(startVal);
+                const end = new Date(endVal);
+
+                if (end > start) {
+                    const diffTime = Math.abs(end - start);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    document.getElementById('nightCount').innerText = diffDays + " Gece";
+                } else {
+                    document.getElementById('nightCount').innerText = "Geçersiz Tarih";
+                }
+            }
+        }
+
+        document.getElementById('checkIn').addEventListener('change', calculateNights);
+        document.getElementById('checkOut').addEventListener('change', calculateNights);
+
+        // Sayfa yüklendiğinde mevcut tarihlerle hesapla
+        window.onload = calculateNights;
+    </script>
 }

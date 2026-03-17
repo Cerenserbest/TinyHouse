@@ -3,42 +3,54 @@
 @{
     ViewData["Title"] = "Gelir Raporu";
     var labels = string.Join(",", Model.Select(x => $"'{x.EvBaslik}'"));
-    var data = string.Join(",", Model.Select(x => x.ToplamGelir));
+    var data = string.Join(",", Model.Select(x => x.ToplamGelir.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)));
 }
 
-<h2>💸 Gelir Raporu</h2>
+<h2 class="text-center my-4 fw-bold">💸 Gelir Raporu</h2>
 
-<canvas id="gelirChart" width="400" height="200"></canvas>
+<div class="d-flex justify-content-center gap-2 mb-4">
+    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">← Geri Dön</a>
+    <a asp-controller="Ev" asp-action="Index" class="btn btn-outline-primary btn-sm">Ana Sayfaya Dön</a>
+</div>
+
+<canvas id="gelirChart" width="600" height="300"></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    var ctx = document.getElementById('gelirChart').getContext('2d');
-    var gelirChart = new Chart(ctx, {
+    const ctx = document.getElementById('gelirChart').getContext('2d');
+    const gelirChart = new Chart(ctx, {
         type: 'bar',
         data: {
             labels: [@Html.Raw(labels)],
             datasets: [{
                 label: 'Toplam Gelir (₺)',
                 data: [@Html.Raw(data)],
-                borderWidth: 1,
-                backgroundColor: 'rgba(54, 162, 235, 0.5)'
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
             }]
         },
         options: {
+            responsive: true,
             scales: {
                 y: {
-                    beginAtZero: true
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value + ' ₺';
+                        }
+                    }
                 }
             }
         }
     });
 </script>
 
-<hr>
+<hr />
 
-<h4>🔍 Detaylı Gelir Listesi</h4>
-<table class="table table-bordered table-striped">
-    <thead>
+<h4 class="mt-5 fw-semibold">🔍 Detaylı Gelir Listesi</h4>
+<table class="table table-bordered table-striped mt-3">
+    <thead class="table-light">
         <tr>
             <th>Ev Başlığı</th>
             <th>Toplam Gelir (₺)</th>
@@ -49,7 +61,7 @@
         {
             <tr>
                 <td>@item.EvBaslik</td>
-                <td>@item.ToplamGelir</td>
+                <td>@item.ToplamGelir.ToString("N2")</td>
             </tr>
         }
     </tbody>

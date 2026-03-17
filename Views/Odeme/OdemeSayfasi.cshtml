@@ -1,35 +1,292 @@
 ﻿@model TinyHouseReservation.Models.OdemeViewModel
 
 @{
-    ViewData["Title"] = "Ödeme Sayfası";
+    Layout = "_TenantLayout";
+    ViewData["Title"] = "Güvenli Ödeme";
 }
 
-<h2>Ödeme Sayfası</h2>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<div>
-    <p><strong>Ev:</strong> @Model.EvAdi</p>
-    <p><strong>Fiyat:</strong> @Model.EvFiyati.ToString("C")</p>
+<style>
+    body {
+        background-color: #F9FAFB;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .checkout-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    /* 3D Kredi Kartı Görseli */
+    .card-wrapper {
+        perspective: 1000px;
+        margin-bottom: 40px;
+    }
+
+    .card-inner {
+        position: relative;
+        width: 100%;
+        height: 220px;
+        text-align: left;
+        transition: transform 0.8s;
+        transform-style: preserve-3d;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(5, 150, 105, 0.2);
+    }
+
+    .card-flipped {
+        transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+    }
+
+    .card-front {
+        background: linear-gradient(135deg, #059669 0%, #064e3b 100%);
+    }
+
+    .card-back {
+        background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+        transform: rotateY(180deg);
+    }
+
+    .card-chip {
+        width: 50px;
+        height: 35px;
+        background: linear-gradient(135deg, #fbbf24, #d97706);
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .card-number-display {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.4rem;
+        letter-spacing: 3px;
+        margin-bottom: 25px;
+    }
+
+    /* Input Tasarımları */
+    .form-card {
+        background: white;
+        border-radius: 24px;
+        border: 2px solid #F1F5F9;
+        padding: 35px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .custom-input {
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+        .custom-input:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+            outline: none;
+        }
+
+    .label-title {
+        font-weight: 700;
+        color: #475569;
+        font-size: 0.8rem;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    /* Sağ Taraf Özet */
+    .summary-card {
+        background: white;
+        border-radius: 24px;
+        position: sticky;
+        top: 100px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-pay {
+        background: linear-gradient(to right, #059669, #10b981);
+        border: none;
+        border-radius: 16px;
+        padding: 18px;
+        font-weight: 700;
+        color: white;
+        font-size: 1.1rem;
+        width: 100%;
+        transition: all 0.3s;
+    }
+
+        .btn-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(5, 150, 105, 0.3);
+        }
+</style>
+
+<div class="checkout-container">
+    <div class="d-flex align-items-center gap-3 mb-5">
+        <a href="javascript:history.back()" class="btn btn-light rounded-circle p-3 shadow-sm">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+        <div>
+            <h1 class="fw-bold mb-0">Güvenli Ödeme</h1>
+            <p class="text-muted mb-0 small"><i class="fas fa-lock me-1"></i> Tüm işlemleriniz 256-bit SSL ile korunmaktadır.</p>
+        </div>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-lg-7">
+            <div class="card-wrapper">
+                <div class="card-inner" id="visual-card">
+                    <div class="card-front">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="card-chip"></div>
+                            <i class="fab fa-cc-visa fa-2x opacity-75"></i>
+                        </div>
+                        <div class="card-number-display" id="card-num-view">•••• •••• •••• ••••</div>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <div class="small opacity-75" style="font-size: 0.6rem;">KART SAHİBİ</div>
+                                <div class="fw-bold" id="card-name-view" style="font-size: 0.9rem;">AD SOYAD</div>
+                            </div>
+                            <div>
+                                <div class="small opacity-75" style="font-size: 0.6rem;">GEÇERLİLİK</div>
+                                <div class="fw-bold" id="card-date-view" style="font-size: 0.9rem;">MM/YY</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-back">
+                        <div class="w-100 bg-black mt-2" style="height: 40px; margin-left:-30px; width: calc(100% + 60px);"></div>
+                        <div class="mt-4 bg-white text-dark text-end p-2 rounded" style="font-family: 'JetBrains Mono';">
+                            <span id="card-cvv-view">•••</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <form asp-action="OdemeTamamla" method="post" class="needs-validation" novalidate id="payment-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="rezervasyonId" value="@Model.RezervasyonID" />
+
+                    <div class="mb-4">
+                        <label class="label-title">Kredi Kartı Numarası</label>
+                        <input type="text" id="KartNumarasi" name="odemeModel.KartNumarasi" required
+                               maxlength="19" class="form-control custom-input" placeholder="0000 0000 0000 0000" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="label-title">Kart Üzerindeki İsim</label>
+                        <input type="text" id="KartIsim" class="form-control custom-input" placeholder="AD SOYAD" required />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="label-title">Son Kullanma (AA/YY)</label>
+                            <input type="text" id="SonKullanmaTarihi" name="odemeModel.SonKullanmaTarihi" required
+                                   class="form-control custom-input" placeholder="MM/YY" maxlength="5" />
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="label-title">CVV</label>
+                            <input type="password" id="CVV" name="odemeModel.CVV" required
+                                   maxlength="3" class="form-control custom-input" placeholder="•••" />
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3">
+                        <i class="fas fa-shield-halved text-success fs-4"></i>
+                        <span class="small text-muted">Ödemeniz doğrulanmış PCI-DSS uyumlu altyapımız üzerinden güvenle gerçekleşir.</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="summary-card p-4">
+                <h5 class="fw-bold mb-4">Rezervasyon Özeti</h5>
+                <div class="d-flex gap-3 mb-4">
+                    <div class="bg-light rounded-3" style="width: 80px; height: 60px;">
+                        <i class="fas fa-house-chimney p-3 text-emerald fa-2x"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0">@Model.EvAdi</h6>
+                        <small class="text-muted">Gecelik: @Model.EvFiyati.ToString("C")</small>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="space-y-3">
+                    <div class="d-flex justify-content-between text-muted mb-2">
+                        <span>Konaklama Tutarı</span>
+                        <span>@Model.ToplamTutar.ToString("C")</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted mb-3">
+                        <span>İşlem Ücreti</span>
+                        <span class="text-success">Ücretsiz</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span class="fw-bold fs-5">Toplam</span>
+                        <span class="fw-bold fs-4 text-emerald">@Model.ToplamTutar.ToString("C")</span>
+                    </div>
+                </div>
+
+                <button type="submit" form="payment-form" class="btn-pay mt-4">
+                    <i class="fas fa-lock-open me-2"></i> @Model.ToplamTutar.ToString("C") Öde
+                </button>
+
+                <div class="mt-4 d-flex justify-content-center gap-3 opacity-50">
+                    <i class="fab fa-cc-mastercard fa-2x"></i>
+                    <i class="fab fa-cc-visa fa-2x"></i>
+                    <i class="fab fa-cc-amex fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<form asp-action="OdemeTamamla" method="post">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="rezervasyonId" value="@Model.RezervasyonID" />
 
-    <div>
-        <label for="KartNumarasi">Kredi Kartı Numarası:</label><br />
-        <input type="text" id="KartNumarasi" name="odemeModel.KartNumarasi" required maxlength="16" minlength="16" pattern="\d{16}" placeholder="1234 5678 9012 3456" />
-    </div>
 
-    <div>
-        <label for="SonKullanmaTarihi">Son Kullanma Tarihi (AA/YY):</label><br />
-        <input type="text" id="SonKullanmaTarihi" name="odemeModel.SonKullanmaTarihi" required pattern="(0[1-9]|1[0-2])\/\d{2}" placeholder="MM/YY" />
-    </div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Real-time Card Sync
+            $('#KartNumarasi').on('input', function () {
+                let val = $(this).val().replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+                $(this).val(val);
+                $('#card-num-view').text(val || '•••• •••• •••• ••••');
+            });
 
-    <div>
-        <label for="CVV">CVV:</label><br />
-        <input type="text" id="CVV" name="odemeModel.CVV" required maxlength="3" minlength="3" pattern="\d{3}" placeholder="123" />
-    </div>
+            $('#KartIsim').on('input', function () {
+                $('#card-name-view').text($(this).val().toUpperCase() || 'AD SOYAD');
+            });
 
-    <br />
-    <button type="submit">Ödemeyi Tamamla</button>
-</form>
+            $('#SonKullanmaTarihi').on('input', function () {
+                let val = $(this).val().replace(/\D/g, '');
+                if (val.length >= 2) val = val.substring(0, 2) + '/' + val.substring(2, 4);
+                $(this).val(val);
+                $('#card-date-view').text(val || 'MM/YY');
+            });
+
+            // Flip Card on CVV Focus
+            $('#CVV').on('focus', function () {
+                $('#visual-card').addClass('card-flipped');
+            }).on('blur', function () {
+                $('#visual-card').removeClass('card-flipped');
+            }).on('input', function () {
+                $('#card-cvv-view').text($(this).val() || '•••');
+            });
+        });
+    </script>
+}

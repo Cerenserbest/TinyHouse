@@ -4,18 +4,20 @@ using Microsoft.Data.SqlClient;
 
 using System.Data;
 using TinyHouseReservation.Models;
+using System.Collections.Generic;
 
 
 namespace TinyHouseReservation.DataAccess
 {
     public class DatabaseHelper
+
     {
         private readonly string _connectionString;
-
+       
         public DatabaseHelper()
         {
-            // Buraya kendi SQL Server bağlantını yaz
-            _connectionString = "Server=BERSU\\SQLEXPRESS ;Database=TinyHouseDB;Trusted_Connection=True;TrustServerCertificate=True;";
+            
+            _connectionString = "Server=CEREN\\SQLEXPRESS;Database=TinyHouseDb;Trusted_Connection=True;TrustServerCertificate=True;";
         }
 
         public SqlConnection GetConnection()
@@ -54,6 +56,5 @@ namespace TinyHouseReservation.DataAccess
 
             return null;
         }
-
     }
 }

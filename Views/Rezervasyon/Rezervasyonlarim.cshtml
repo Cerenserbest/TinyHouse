@@ -1,97 +1,199 @@
 ﻿@model List<TinyHouseReservation.Models.RezervasyonDetay>
 
 @{
-    ViewData["Title"] = "Rezervasyonlarım";
+    ViewData["Title"] = "Seyahatlerim";
 }
 
-<h2>Rezervasyonlarım</h2>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-@if (ViewBag.Mesaj != null)
-{
-    <div class="alert alert-success">@ViewBag.Mesaj</div>
-}
+<style>
+    body {
+        background: #F8FAF9;
+        font-family: 'Inter', sans-serif;
+        color: #1F2937;
+    }
 
-@if (ViewBag.Hata != null)
-{
-    <div class="alert alert-danger">@ViewBag.Hata</div>
-}
+    .res-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #E5E7EB;
+        transition: 0.3s;
+        margin-bottom: 16px;
+        position: relative;
+        overflow: hidden;
+    }
 
-<table class="table table-bordered table-hover">
-    <thead class="table-light">
-        <tr>
-            <th>Ev</th>
-            <th>Başlangıç Tarihi</th>
-            <th>Bitiş Tarihi</th>
-            <th>Durum</th>
-            <th>Ödeme Durumu</th>
-            <th>Yorum Puanı</th>  @* Yeni sütun *@
-            <th>İşlemler</th>
-            <th>Yorum</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.EvBaslik</td>
-                <td>@item.Baslangic.ToString("dd.MM.yyyy")</td>
-                <td>@item.Bitis.ToString("dd.MM.yyyy")</td>
-                <td>@item.Durum</td>
-                <td>
-                    @if (item.OdemeDurumu)
-                    {
-                        <span class="badge bg-success">Ödendi</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-warning text-dark">Ödenmedi</span>
-                    }
-                </td>
-                <td>
-                    @{
-                        int doluYildiz = (int)Math.Round(item.OrtalamaPuan);
-                        int bosYildiz = 5 - doluYildiz;
-                    }
-                    @for (int i = 0; i < doluYildiz; i++)
-                    {
-                        <span class="text-warning">&#9733;</span> @* Dolu yıldız *@
-                    }
-                    @for (int i = 0; i < bosYildiz; i++)
-                    {
-                        <span class="text-secondary">&#9734;</span> @* Boş yıldız *@
-                    }
-                </td>
-                <td>
-                    @* Ödeme yapılmamış ve beklemede ise Ödemeyi Tamamla butonu *@
-                    @if (!item.OdemeDurumu && item.Durum == "Beklemede")
-                    {
-                        <form method="post" asp-action="OdemeTamamla" asp-controller="Rezervasyon" style="display:inline;">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="rezervasyonId" value="@item.RezervasyonID" />
-                            <button type="submit" class="btn btn-primary btn-sm">Ödemeyi Tamamla</button>
-                        </form>
-                    }
-                    @* İptal butonu (iptal değilse göster) *@
-                    @if (item.Durum != "İptal")
-                    {
-                        <form method="post" asp-action="Reddet" asp-controller="Rezervasyon" style="display:inline;" onsubmit="return confirm('Rezervasyonu iptal etmek istediğinize emin misiniz?');">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.RezervasyonID" />
-                            <button type="submit" class="btn btn-danger btn-sm">İptal</button>
-                        </form>
-                    }
-                    @* Değiştir linki *@
-                    <a href="@Url.Action("Degistir", "Rezervasyon", new { id = item.RezervasyonID })" class="btn btn-warning btn-sm ms-1">Değiştir</a>
-                </td>
-                <td>
-                    <a asp-controller="Yorum" asp-action="Ekle"
-                       asp-route-evId="@item.EvID"
-                       asp-route-rezervasyonId="@item.RezervasyonID"
-                       class="btn btn-info btn-sm">
-                        Yorum Ekle ve Puan Ver
-                    </a>
-                </td>
-            </tr>
+        .res-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
         }
-    </tbody>
-</table>
+
+        /* Durum Çizgileri */
+        .res-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+        }
+
+    .st-onaylandi::before {
+        background: #10B981;
+    }
+
+    .st-beklemede::before {
+        background: #F59E0B;
+    }
+
+    .st-iptal::before {
+        background: #EF4444;
+    }
+
+    .status-pill {
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .bg-onay {
+        background: #ECFDF5;
+        color: #065F46;
+    }
+
+    .bg-bekle {
+        background: #FFFBEB;
+        color: #92400E;
+    }
+
+    .bg-iptal {
+        background: #FEF2F2;
+        color: #991B1B;
+    }
+
+    .info-pill {
+        background: #F9FAFB;
+        border-radius: 12px;
+        padding: 10px 15px;
+        border: 1px solid #F3F4F6;
+    }
+
+    .btn-custom {
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 8px 16px;
+        transition: 0.2s;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h1 class="fw-bold m-0">Rezervasyonlarım</h1>
+        <a href="/Kiraci/EvAra" class="btn btn-outline-dark btn-custom"><i class="bi bi-house me-2"></i> Ana Sayfaya Dön</a>
+    </div>
+
+    @if (ViewBag.Mesaj != null)
+    {
+        <div class="alert alert-success rounded-4 shadow-sm border-0 mb-4">@ViewBag.Mesaj</div>
+    }
+
+    @foreach (var item in Model)
+    {
+        var durum = item.Durum?.Trim().ToLower() ?? "";
+        var cardClass = durum.Contains("onay") ? "st-onaylandi" : (durum == "beklemede" ? "st-beklemede" : "st-iptal");
+        var pillClass = durum.Contains("onay") ? "bg-onay" : (durum == "beklemede" ? "bg-bekle" : "bg-iptal");
+
+        <div class="res-card @cardClass p-4">
+            <div class="row align-items-center">
+                @* ... sol ve orta kısımlar aynı kalabilir ... *@
+                <div class="col-lg-1 col-md-2 text-center d-none d-md-block">
+                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto" style="width: 55px; height: 55px;">
+                        <i class="bi bi-house-heart text-success fs-4"></i>
+                    </div>
+                </div>
+
+                <div class="col-lg-8 col-md-10">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <h4 class="fw-bold mb-0">@item.EvBaslik</h4>
+                        <span class="status-pill @pillClass">@item.Durum</span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <div class="info-pill">
+                                <small class="text-muted d-block fw-bold" style="font-size: 0.6rem;">TARİHLER</small>
+                                <span class="small fw-bold"><i class="bi bi-calendar3 text-success me-2"></i>@item.Baslangic.ToShortDateString() - @item.Bitis.ToShortDateString()</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-pill">
+                                <small class="text-muted d-block fw-bold" style="font-size: 0.6rem;">ÖDEME</small>
+                                <span class="small fw-bold @(item.OdemeDurumu ? "text-success":"text-warning")">
+                                    <i class="bi @(item.OdemeDurumu ? "bi-check-circle-fill":"bi-exclamation-triangle")"></i>
+                                    @(item.OdemeDurumu ? "Ödendi" : "Ödenmedi")
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-pill text-center">
+                                <small class="text-muted d-block fw-bold" style="font-size: 0.6rem;">PUAN</small>
+                                <div class="text-warning small">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <i class="bi bi-star-fill @(i < (int)Math.Round(item.OrtalamaPuan) ? "" : "text-muted opacity-25")"></i>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 border-start ps-lg-4 mt-3 mt-lg-0">
+                    <div class="d-grid gap-2">
+                        @* 1. ÖDEME BUTONU: Sadece ödenmemiş ve bekleyenlerde *@
+                        @if (!item.OdemeDurumu && durum == "beklemede")
+                        {
+                            <form asp-controller="Rezervasyon" asp-action="OdemeTamamla" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="rezervasyonId" value="@item.RezervasyonID" />
+                                <button type="submit" class="btn btn-success btn-custom w-100 shadow-sm">Ödeme Yap</button>
+                            </form>
+                        }
+
+                        @* 2. YORUM BUTONU: SADECE Onaylanmış, Ödenmiş ve Henüz Yorum Yapılmamışsa *@
+                        @* Not: item.OrtalamaPuan == 0 kontrolü eğer veritabanında bu rezervasyon için puan yoksa butonun çıkmasını sağlar *@
+                        @if (durum.Contains("onay") && item.OdemeDurumu && item.OrtalamaPuan == 0)
+                        {
+                            <a href="@Url.Action("Ekle", "Yorum", new { evId = item.EvID, rezervasyonId = item.RezervasyonID })"
+                               class="btn btn-info btn-custom w-100 text-white shadow-sm">
+                                <i class="bi bi-chat-dots me-2"></i>Yorum Yap
+                            </a>
+                        }
+
+                        <div class="d-flex gap-2">
+                            @* 3. DEĞİŞTİR: İptal edilmemişse her zaman görünebilir veya sadece beklemedekilere sınırlayabilirsin *@
+                            @if (durum != "iptal")
+                            {
+                                <a href="@Url.Action("Degistir", "Rezervasyon", new { id = item.RezervasyonID })" class="btn btn-outline-dark btn-custom flex-grow-1">Değiştir</a>
+                            }
+
+                            @* 4. İPTAL ET: Sadece "Beklemede" olan ve ödenmemiş/ödenmiş ayrımı yapmaksızın onaylanmamış olanlar için *@
+                            @if (durum == "beklemede")
+                            {
+                                <form asp-controller="Rezervasyon" asp-action="IptalEt" asp-route-id="@item.RezervasyonID" method="post" onsubmit="return confirm('Emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-custom flex-grow-1">İptal Et</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

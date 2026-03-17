@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TinyHouseReservation")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+db570aa2bc596bcc79aa62be3f969264cc73a872")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
 [assembly: System.Reflection.AssemblyProductAttribute("TinyHouseReservation")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TinyHouseReservation")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

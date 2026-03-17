@@ -16,7 +16,7 @@ namespace TinyHouseReservations.Controllers
             return new SqlConnection(connectionString);
         }
 
-        // Örnek: Sistemdeki tüm kullanıcıları listele
+        
         public List<Kullanici> TumKullanicilariGetir()
         {
             var liste = new List<Kullanici>();
@@ -58,7 +58,7 @@ namespace TinyHouseReservations.Controllers
                 cmd.Parameters.AddWithValue("@Ad", yeniKullanici.Ad);
                 cmd.Parameters.AddWithValue("@Soyad", yeniKullanici.Soyad);
                 cmd.Parameters.AddWithValue("@Email", yeniKullanici.Email);
-                cmd.Parameters.AddWithValue("@Sifre", yeniKullanici.Sifre); // Şifreyi ileride hashle
+                cmd.Parameters.AddWithValue("@Sifre", yeniKullanici.Sifre); 
                 cmd.Parameters.AddWithValue("@RolID", yeniKullanici.RolID);
 
                 cmd.ExecuteNonQuery();
@@ -133,16 +133,15 @@ namespace TinyHouseReservations.Controllers
             {
                 conn.Open();
 
-                // 1. Mevcut durumu al
+                
                 SqlCommand getCmd = new SqlCommand("SELECT Durum FROM Kullanici WHERE KullaniciID = @id", conn);
                 getCmd.Parameters.AddWithValue("@id", id);
                 object result = getCmd.ExecuteScalar();
 
-                if (result == null) return; // Böyle bir kullanıcı yoksa çık
+                if (result == null) return; 
 
                 bool mevcutDurum = Convert.ToBoolean(result);
 
-                // 2. Tersini yaz
                 SqlCommand updateCmd = new SqlCommand("UPDATE Kullanici SET Durum = @durum WHERE KullaniciID = @id", conn);
                 updateCmd.Parameters.AddWithValue("@durum", !mevcutDurum);
                 updateCmd.Parameters.AddWithValue("@id", id);
@@ -195,9 +194,5 @@ namespace TinyHouseReservations.Controllers
             }
             return data;
         }
-
-
-
-        // Not: Diğer işlemler (kullanıcı ekle, sil, güncelle) sonradan eklenebilir
     }
 }

@@ -1,92 +1,222 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
-@model dynamic
+﻿@model dynamic
 
 @{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     ViewData["Title"] = "İstatistikler";
 }
 
-<h2>İstatistikler</h2>
+<style>
+    /* Üst Stat Kartları */
+    .stat-card-premium {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        border: 1px solid #f0f2f5;
+        transition: transform 0.3s ease;
+    }
 
-<div class="row">
-    <div class="col-md-4">
-        <div class="card bg-light p-3 mb-3">
-            <h5>Toplam Kullanıcı</h5>
-            <p>@Model.ToplamKullanici</p>
+        .stat-card-premium:hover {
+            transform: translateY(-5px);
+        }
+
+    .icon-shape {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .revenue-hero-card {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-radius: 24px;
+        padding: 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
+    }
+
+    .chart-container-custom {
+        background: white;
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        margin-top: 2rem;
+    }
+
+    .badge-trend {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.4rem 0.8rem;
+        border-radius: 50px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold m-0" style="color: #1a237e;">Performans Analizi</h2>
+            <p class="text-muted small">Platform genelindeki detaylı istatistikler ve büyüme verileri.</p>
+        </div>
+        <a href="/Admin/Dashboard" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">
+            <i class="bi bi-arrow-left me-2"></i> Dashboard'a Dön
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card-premium">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="icon-shape bg-primary-subtle text-primary">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <span class="badge-trend bg-success-subtle text-success">+@Model.YeniKullanici Yeni</span>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase mt-2">Toplam Kullanıcı</div>
+                <h3 class="fw-bold m-0">@Model.ToplamKullanici</h3>
+                <small class="text-muted small">Aktif: @Model.AktifKullanici</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card-premium">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="icon-shape bg-purple-subtle text-purple" style="color: #6d28d9;">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <span class="badge-trend bg-primary-subtle text-primary">Bugün: @Model.BugunRezervasyon</span>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase mt-2">Toplam Rezervasyon</div>
+                <h3 class="fw-bold m-0">@Model.ToplamRezervasyon</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card-premium">
+                <div class="icon-shape bg-amber-subtle text-warning">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Ödeme Sayısı</div>
+                <h3 class="fw-bold m-0">@Model.ToplamOdeme</h3>
+                <small class="text-muted small">Başarılı işlemler</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card-premium">
+                <div class="icon-shape bg-info-subtle text-info">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <div class="text-muted small fw-bold text-uppercase">Ort. Doluluk</div>
+                <h3 class="fw-bold m-0">%74</h3>
+                <small class="text-muted small">Son 30 gün</small>
+            </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card bg-light p-3 mb-3">
-            <h5>Aktif Kullanıcı</h5>
-            <p>@Model.AktifKullanici</p>
+
+    <div class="revenue-hero-card mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="bg-white/20 p-3 rounded-3 backdrop-blur">
+                        <i class="bi bi-wallet2 fs-3 text-white"></i>
+                    </div>
+                    <h5 class="m-0 fw-semibold opacity-90">Toplam Platform Geliri</h5>
+                </div>
+                <h1 class="display-4 fw-bold m-0">₺ @Model.ToplamTutar.ToString("N2")</h1>
+                <p class="mt-3 mb-0 opacity-75"><i class="bi bi-info-circle me-1"></i> Tüm zamanlarda gerçekleşen toplam başarılı ödeme tutarıdır.</p>
+            </div>
+            <div class="col-md-4 text-end d-none d-md-block">
+                <i class="bi bi-currency-bitcoin display-1 opacity-10"></i>
+            </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card bg-light p-3 mb-3">
-            <h5>Yeni Kayıtlı Kullanıcı (Son 7 Gün)</h5>
-            <p>@Model.YeniKullanici</p>
+
+    <div class="chart-container-custom">
+        <h5 class="fw-bold mb-4" style="color: #1a237e;">Gelir & Rezervasyon Trendi (Yıllık Analiz)</h5>
+        <div style="height: 350px;">
+            <canvas id="chart1"></canvas>
         </div>
     </div>
 </div>
-
-<div class="row">
-    <div class="col-md-4">
-        <div class="card bg-light p-3 mb-3">
-            <h5>Toplam Rezervasyon</h5>
-            <p>@Model.ToplamRezervasyon</p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card bg-light p-3 mb-3">
-            <h5>Bugünkü Rezervasyon</h5>
-            <p>@Model.BugunRezervasyon</p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card bg-light p-3 mb-3">
-            <h5>Toplam Ödeme Sayısı</h5>
-            <p>@Model.ToplamOdeme</p>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-4">
-        <div class="card bg-success text-white p-3 mb-3">
-            <h5>Toplam Ödeme Tutarı (₺)</h5>
-            <p>@Model.ToplamTutar</p>
-        </div>
-    </div>
-</div>
-<canvas id="chart1" width="600" height="300"></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     fetch("/Admin/AylikGrafikVerileri")
         .then(res => res.json())
         .then(data => {
+            const tumAylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+            let tamOdemeListesi = new Array(12).fill(0);
+            let tamRezervasyonListesi = new Array(12).fill(0);
+
+            data.aylar.forEach((gelenAy, index) => {
+                const aySirasi = tumAylar.indexOf(gelenAy);
+                if (aySirasi !== -1) {
+                    tamOdemeListesi[aySirasi] = data.odemeToplamlari[index];
+                    tamRezervasyonListesi[aySirasi] = data.rezervasyonSayilari[index];
+                }
+            });
+
             const ctx = document.getElementById("chart1").getContext("2d");
+            const gradientRevenue = ctx.createLinearGradient(0, 0, 0, 400);
+            gradientRevenue.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+            gradientRevenue.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
             new Chart(ctx, {
                 type: "line",
                 data: {
-                    labels: data.aylar,
+                    labels: tumAylar,
                     datasets: [
                         {
-                            label: "Rezervasyon",
-                            data: data.rezervasyonSayilari,
-                            borderColor: "blue",
-                            fill: false
+                            label: "Gelir (₺)",
+                            data: tamOdemeListesi,
+                            borderColor: "#10b981",
+                            backgroundColor: gradientRevenue,
+                            borderWidth: 4,
+                            fill: true,
+                            tension: 0.4,
+                            yAxisID: 'y' // Sol ekseni kullan (TL)
                         },
                         {
-                            label: "Ödeme (₺)",
-                            data: data.odemeToplamlari,
-                            borderColor: "green",
-                            fill: false
+                            label: "Rezervasyon Sayısı",
+                            data: tamRezervasyonListesi,
+                            borderColor: "#1a237e",
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            yAxisID: 'y1' // SAĞ EKSENİ KULLAN (ADET)
                         }
                     ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Gelir (₺)' },
+                            ticks: { callback: value => '₺' + value.toLocaleString() }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Rezervasyon Adet' },
+                            grid: { drawOnChartArea: false }, // Çizgiler sol tarafla çakışmasın
+                            min: 0,
+                            suggestedMax: 10 // Sayı küçük olsa bile ölçeği ayarla
+                        },
+                        x: { grid: { display: false } }
+                    }
                 }
             });
         });

@@ -23,7 +23,7 @@ namespace TinyHouseReservations.Controllers
         {
             _adminRepo = new AdminRepository();
             _evRepo = new EvRepository();
-            _rezervasyonRepo = new RezervasyonRepository(); // ← burada nesne oluştur
+            _rezervasyonRepo = new RezervasyonRepository(); 
         }
 
         public IActionResult Dashboard()
@@ -32,22 +32,32 @@ namespace TinyHouseReservations.Controllers
             ViewBag.Toplam = kullanicilar.Count;
             ViewBag.Aktif = kullanicilar.Count(k => k.Durum);
             ViewBag.Pasif = kullanicilar.Count(k => !k.Durum);
-            ViewBag.Admin = kullanicilar.Count(k => k.RolID == 1);// Ev verileri
+            ViewBag.Admin = kullanicilar.Count(k => k.RolID == 1);
+
             var evRepo = new EvRepository();
             var evler = evRepo.TumEvleriGetir();
             ViewBag.ToplamEv = evler.Count;
             ViewBag.AktifEv = evler.Count(e => e.Durum);
             ViewBag.PasifEv = evler.Count(e => !e.Durum);
 
+            var odemeRepo = new OdemeRepository();
+            var odemeler = odemeRepo.TumOdemeleriGetir();
+            ViewBag.ToplamOdeme = odemeler.Sum(o => o.Tutar);
+
             return View();
         }
-        public IActionResult Ilanlar()
+
+        public IActionResult Ilanlar(string? durum)
         {
             var evler = _evRepo.TumEvleriGetir();
-            return View("Ilanlar", evler);
+
+            if (!string.IsNullOrEmpty(durum))
+            {
+                bool durumBool = (durum == "aktif") ? true : false;
+                evler = evler.Where(e => e.Durum == durumBool).ToList();
+            }
+            return View(evler);
         }
-
-
         public IActionResult Index()
         {
             return RedirectToAction("Dashboard");
@@ -55,22 +65,21 @@ namespace TinyHouseReservations.Controllers
 
         public IActionResult KullaniciEkle()
         {
-            return View("KullaniciEkle"); // Kullanıcı ekleme sayfası
+            return View("KullaniciEkle"); 
         }
-        // Kullanıcı ekleme işlemini yapacak POST action'ı
+        
         [HttpPost]
         public IActionResult KullaniciEkle(Kullanici yeniKullanici)
         {
             if (ModelState.IsValid)
             {
-                // Yeni kullanıcıyı veritabanına ekleyelim
                 _adminRepo.KullaniciEkle(yeniKullanici);
 
-                // Kullanıcı eklendikten sonra tekrar listeyi göster
-                return RedirectToAction("Index"); // Kullanıcılar listesine yönlendir
+                
+                return RedirectToAction("Index"); 
             }
 
-            return View(yeniKullanici); // Hata durumunda formu tekrar göster
+            return View(yeniKullanici); 
         }
         public IActionResult KullaniciDuzenle(int id)
         {
@@ -113,7 +122,7 @@ namespace TinyHouseReservations.Controllers
                 }
             }
 
-            // Eğer ModelState geçerli değilse veya hata varsa sayfayı tekrar göster ve hata mesajlarını göster
+            
             return View(model);
         }
 
@@ -165,7 +174,7 @@ namespace TinyHouseReservations.Controllers
             var rezervasyonlar = _rezervasyonRepo.TumRezervasyonlariGetir();
 
             if (durum == "aktif")
-                rezervasyonlar = rezervasyonlar.Where(r => r.Durum == "Aktif").ToList();
+                rezervasyonlar = rezervasyonlar.Where(r => r.Durum == "Onaylandi").ToList();
             else if (durum == "iptal")
                 rezervasyonlar = rezervasyonlar.Where(r => r.Durum == "İptal").ToList();
 
@@ -174,11 +183,25 @@ namespace TinyHouseReservations.Controllers
 
 
 
+
         public IActionResult EvleriListele(string? durum)
         {
-            var evler = _evRepo.TumEvleriGetir();
+            List<Ev> evler;
+
+            if (!string.IsNullOrEmpty(durum))
+            {
+                bool durumBool = durum.ToLower() == "aktif" ? true : false;
+                evler = _evRepo.EvleriDurumaGoreGetir(durumBool);
+            }
+            else
+            {
+                evler = _evRepo.TumEvleriGetir();
+            }
+
             return View("EvleriListele", evler);
         }
+
+
 
         public IActionResult RezervasyonlariListele()
         {
@@ -196,16 +219,15 @@ namespace TinyHouseReservations.Controllers
             }
             return View(rezervasyon);
         }
-        // GET: Admin/EvDuzenle/5
+        
 
-
-        // POST: Admin/EvDuzenle/5
+        
         [HttpPost]
         public IActionResult EvDuzenle(Ev guncellenenEv)
         {
             if (!ModelState.IsValid)
             {
-                // ModelState hatalarını logla veya debugla
+                
                 var errors = ModelState.Values
               .SelectMany(v => v.Errors)
               .Select(e => e.ErrorMessage)
@@ -228,14 +250,14 @@ namespace TinyHouseReservations.Controllers
             {
                 return NotFound();
             }
-            return View(ev); // View'e ev modelini gönderiyoruz
+            return View(ev); 
         }
         public IActionResult EvSil(int id)
         {
-            _evRepo.EvSil(id); // Bu satır EvRepository.cs içinde EvSil metodunu çağırır
-            return RedirectToAction("Ilanlar"); // Silme işleminden sonra ilanlar listesine dön
+            _evRepo.EvSil(id); // Artık bu metot evi pasife çekiyor
+            TempData["SuccessMessage"] = "İlan başarıyla yayından kaldırıldı (Pasif yapıldı).";
+            return RedirectToAction("Ilanlar");
         }
-
         public IActionResult Odemeler()
         {
             var odemeler = _odemeRepo.TumOdemeleriGetir();
@@ -279,7 +301,7 @@ namespace TinyHouseReservations.Controllers
 
             var result = new
             {
-                aylar = aylar, // örnek: ["Ocak", "Şubat", "Mart"]
+                aylar = aylar, 
                 rezervasyonSayilari = rezervasyonlar.Select(x => x.RezervasyonSayisi).ToList(),
                 odemeToplamlari = odemeler.Select(x => x.Tutar).ToList()
             };
@@ -294,7 +316,7 @@ namespace TinyHouseReservations.Controllers
             var kullanici = _adminRepo.KullaniciGetirById(id);
             if (kullanici != null)
             {
-                kullanici.Durum = !kullanici.Durum; // aktifse pasif, pasifse aktif yap
+                kullanici.Durum = !kullanici.Durum; 
                 _adminRepo.KullaniciGuncelle(kullanici);
             }
             return RedirectToAction("KullanicilariListele");
@@ -319,18 +341,5 @@ namespace TinyHouseReservations.Controllers
             TempData["Mesaj"] = "Kullanıcı durumu güncellendi.";
             return RedirectToAction("KullanicilariListele");
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
     }
 }

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
-using TinyHouseKiraci.Data; // Repository ve Ev modeli için namespace
+using TinyHouseKiraci.Data; 
 using Microsoft.Extensions.Configuration;
 using TinyHouseReservation.Models;
 
@@ -17,15 +17,24 @@ namespace TinyHouseKiraci.Controllers
         }
 
         [HttpGet]
-        public IActionResult EvAra(decimal? minFiyat, decimal? maxFiyat, string konum)
+        [HttpGet]
+        // 'string sirala' parametresini ekledik
+        public IActionResult EvAra(decimal? minFiyat, decimal? maxFiyat, string konum, string sirala)
         {
-            List<Ev> evler = _repository.EvleriGetir(minFiyat, maxFiyat, konum);
+            // Repository'deki yeni metodunu çağırıyoruz (sirala bilgisini göndererek)
+            List<Ev> evler = _repository.EvleriGetir(minFiyat, maxFiyat, konum, sirala);
+
+            // Filtre değerlerini View'da tekrar inputlara basabilmek için ViewBag'e atıyoruz
+            ViewBag.MinFiyat = minFiyat;
+            ViewBag.MaxFiyat = maxFiyat;
+            ViewBag.Konum = konum;
+            ViewBag.Sirala = sirala;
+
             return View(evler);
         }
 
         public IActionResult Index()
         {
-            // /Kiraci çağrıldığında AnaSayfa action'ına yönlendir
             return RedirectToAction("AnaSayfa");
         }
 
@@ -33,9 +42,9 @@ namespace TinyHouseKiraci.Controllers
         {
             string kullaniciAdi = User.Identity.Name ?? "Misafir";
 
-            // Burada boş liste ve 0 döndürülüyor, böylece NotImplementedException alınmaz
-            List<RezervasyonDetay> sonRezervasyonlar = new List<RezervasyonDetay>(); // boş liste
-            var toplamRezervasyonSayisi = 0; // sıfır
+            
+            List<RezervasyonDetay> sonRezervasyonlar = new List<RezervasyonDetay>(); 
+            var toplamRezervasyonSayisi = 0; 
 
             var model = new KiraciAnaSayfaViewModel
             {

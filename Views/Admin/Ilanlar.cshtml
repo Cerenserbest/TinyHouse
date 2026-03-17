@@ -1,51 +1,227 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@model List<TinyHouseReservation.Models.Ev>
+﻿@model List<TinyHouseReservation.Models.Ev>
 
 @{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
     ViewBag.Title = "İlanlar Listesi";
 }
 
-<h2>İlanlar</h2>
+<style>
+    /* Tasarımı İlk Figma Haline Geri Döndürdük */
+    .table-container-custom {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        margin-top: 20px;
+    }
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Başlık</th>
-            <th>Açıklama</th>
-            <th>Konum</th>
-            <th>Fiyat</th>
-            <th>Durum</th>
-            <th>İşlemler</th>
+    .table thead th {
+        background-color: #f8f9fa;
+        color: #6c757d;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        padding: 1.2rem 1rem;
+        border: none;
+    }
 
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var ev in Model)
-        {
-            <tr>
-                <td>
-                    <a href="/Admin/EvDuzenle/@ev.EvID" class="btn btn-sm btn-warning">Düzenle</a>
-                    <a href="/Admin/EvSil/@ev.EvID" class="btn btn-sm btn-danger" onclick="return confirm('İlanı silmek istediğinize emin misiniz?');">Sil</a>
-                </td>
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #eee;
+    }
 
-                <td>@ev.Baslik</td>
-                <td>@ev.Aciklama</td>
-                <td>@ev.Konum</td>
-                <td>@ev.Fiyat ₺</td>
-                <td>
-                    @if (ev.Durum)
-                    {
-                        <span class="text-success">Aktif</span>
-                    }
-                    else
-                    {
-                        <span class="text-danger">Pasif</span>
-                    }
-                </td>
-            </tr>
+    /* Badge Renkleri */
+    .badge-soft-success {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        border-radius: 50px;
+    }
+
+    .badge-soft-secondary {
+        background-color: #f5f5f5;
+        color: #757575;
+        border-radius: 50px;
+    }
+
+    /* Fiyat Stili */
+    .price-text-main {
+        font-weight: 700;
+        color: #28a745;
+        font-size: 1.1rem;
+    }
+
+    /* Figma Arama/Filtre Barı */
+    .filter-bar-custom {
+        background: white;
+        border-radius: 16px;
+        padding: 1.2rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .search-input-group {
+        position: relative;
+        flex-grow: 1;
+    }
+
+    .search-icon-inside {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+
+    .form-control-filter {
+        height: 50px;
+        border-radius: 10px;
+        border: 2px solid #eee;
+        padding-left: 45px;
+        transition: 0.3s;
+    }
+
+        .form-control-filter:focus {
+            border-color: #1a237e;
+            box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.1);
         }
-    </tbody>
-</table>
 
+    .btn-filter-group {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-filter-custom {
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 2px solid #eee;
+        color: #6c757d;
+        transition: 0.3s;
+    }
+
+        .btn-filter-custom.active {
+            background-color: #1a237e;
+            color: white;
+            border-color: #1a237e;
+        }
+
+        .btn-filter-custom:hover {
+            background-color: #f8f9fa;
+            color: #1a237e;
+            text-decoration: none;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold m-0" style="color: #1a237e;">İlan Kontrolü</h2>
+        <p class="text-muted small">Sistemdeki tüm ilanların listesi ve yayım durumları.</p>
+    </div>
+
+    <div class="filter-bar-custom">
+        <div class="search-input-group">
+            <i class="bi bi-search search-icon-inside"></i>
+            <input type="text" id="ilanAra" class="form-control-filter" placeholder="İlan adı veya konuma göre ara..." />
+        </div>
+        <div class="btn-filter-group">
+            <a href="?" class="btn-filter-custom @(string.IsNullOrEmpty(Context.Request.Query["durum"]) ? "active" : "")">Hepsi</a>
+            <a href="?durum=aktif" class="btn-filter-custom @(Context.Request.Query["durum"] == "aktif" ? "active" : "")">Aktif</a>
+            <a href="?durum=pasif" class="btn-filter-custom @(Context.Request.Query["durum"] == "pasif" ? "active" : "")">Pasif</a>
+        </div>
+    </div>
+
+    <div class="table-container-custom">
+        <div class="table-responsive">
+            <table class="table mb-0" id="ilanTablosu">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Başlık</th>
+                        <th>Açıklama</th>
+                        <th>Konum</th>
+                        <th>Gecelik Fiyat</th>
+                        <th class="text-center">Durum</th>
+                        <th class="text-end pe-4">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ev in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-dark">@ev.Baslik</div>
+                                <small class="text-muted">ID: #@ev.EvID</small>
+                            </td>
+                            <td>
+                                <p class="m-0 text-muted small" style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="@ev.Aciklama">
+                                    @ev.Aciklama
+                                </p>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold text-secondary">
+                                    <i class="bi bi-geo-alt-fill me-1 text-danger"></i> @ev.Konum
+                                </div>
+                            </td>
+                            <td>
+                                <div class="price-text-main">₺ @ev.Fiyat.ToString("N0")</div>
+                            </td>
+                            <td class="text-center">
+                                @if (ev.Durum)
+                                {
+                                    <span class="badge badge-soft-success px-3 py-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Aktif
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-soft-secondary px-3 py-2">
+                                        Pasif
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="/Admin/EvDuzenle/@ev.EvID"
+                                   class="btn btn-primary rounded-pill px-4 btn-sm shadow-sm"
+                                   title="Düzenle">
+                                    <i class="bi bi-pencil-square me-1"></i> Düzenle
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Arama ve Durum Filtreleme İçin Küçük Bir JS *@
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Arama Kutusu Filtreleme
+            $("#ilanAra").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $("#ilanTablosu tbody tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+
+            // Durum Butonları (Aktif/Pasif)
+            const urlParams = new URLSearchParams(window.location.search);
+            const durumParam = urlParams.get('durum');
+
+            if (durumParam) {
+                $("#ilanTablosu tbody tr").filter(function () {
+                    // Badge içindeki Aktif/Pasif yazısını kontrol eder
+                    var rowStatus = $(this).find('td:nth-child(5) span').text().trim().toLowerCase();
+                    $(this).toggle(rowStatus === durumParam);
+                });
+            }
+        });
+    </script>
+}

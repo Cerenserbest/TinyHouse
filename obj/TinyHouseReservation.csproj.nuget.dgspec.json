@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\bersu\\TinyHouse\\TinyHouseReservation.csproj": {}
+    "C:\\Users\\ceren\\OneDrive\\Masaüstü\\tinyhouse\\TinyHouseReservation.csproj": {}
   },
   "projects": {
-    "C:\\Users\\bersu\\TinyHouse\\TinyHouseReservation.csproj": {
+    "C:\\Users\\ceren\\OneDrive\\Masaüstü\\tinyhouse\\TinyHouseReservation.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\bersu\\TinyHouse\\TinyHouseReservation.csproj",
+        "projectUniqueName": "C:\\Users\\ceren\\OneDrive\\Masaüstü\\tinyhouse\\TinyHouseReservation.csproj",
         "projectName": "TinyHouseReservation",
-        "projectPath": "C:\\Users\\bersu\\TinyHouse\\TinyHouseReservation.csproj",
-        "packagesPath": "C:\\Users\\bersu\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\bersu\\TinyHouse\\obj\\",
+        "projectPath": "C:\\Users\\ceren\\OneDrive\\Masaüstü\\tinyhouse\\TinyHouseReservation.csproj",
+        "packagesPath": "C:\\Users\\ceren\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ceren\\OneDrive\\Masaüstü\\tinyhouse\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\bersu\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\ceren\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -38,13 +38,7 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "9.0.200"
+        }
       },
       "frameworks": {
         "net8.0": {
@@ -53,6 +47,10 @@
             "Microsoft.Data.SqlClient": {
               "target": "Package",
               "version": "[6.0.2, )"
+            },
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.3, )"
             },
             "System.Data.SqlClient": {
               "target": "Package",
@@ -78,7 +76,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.100/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

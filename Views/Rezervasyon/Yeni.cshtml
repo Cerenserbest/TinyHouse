@@ -1,28 +1,246 @@
 ﻿@model TinyHouseReservation.Models.Rezervasyon
 
-<h2>Rezervasyon Onay Ekranı</h2>
+@{
+    Layout = "_TenantLayout";
+    ViewData["Title"] = "Rezervasyon Onay";
+}
 
-<p><strong>Ev:</strong> @Model.EvBaslik</p>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
 
-<form method="post" action="/Rezervasyon/OnaylaRezervasyon">
-    @Html.AntiForgeryToken()
+<style>
+    body {
+        background-color: #f9fafb;
+        font-family: 'Inter', sans-serif;
+    }
 
-    <input type="hidden" name="EvID" value="@Model.EvID" />
+    .checkout-container {
+        max-width: 1200px;
+        margin: 50px auto;
+        padding: 0 20px;
+    }
 
-    <div class="mb-3">
-        <label for="BaslangicTarihi" class="form-label"><strong>Başlangıç Tarihi:</strong></label>
-        <input type="date" class="form-control" id="BaslangicTarihi" name="BaslangicTarihi"
-               value="@Model.BaslangicTarihi.ToString("yyyy-MM-dd")" required />
+    /* Kart Tasarımları */
+    .card-custom {
+        background: white;
+        border-radius: 24px;
+        border: 2px solid #f1f5f9;
+        padding: 32px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+    }
+
+    .form-label-custom {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    /* İnput Alanları - Tıklanabilir yaptık */
+    .input-custom {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px;
+        transition: all 0.3s;
+        background-color: #fff !important;
+        cursor: pointer;
+        font-weight: 500;
+        width: 100%;
+    }
+
+        .input-custom:focus {
+            border-color: #059669;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+
+    .summary-card {
+        background: white;
+        border-radius: 24px;
+        border: 2px solid #f1f5f9;
+        position: sticky;
+        top: 100px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+    }
+
+    .btn-confirm {
+        background: linear-gradient(135deg, #059669, #10b981);
+        border: none;
+        border-radius: 16px;
+        padding: 18px;
+        font-weight: 700;
+        color: white;
+        font-size: 1.1rem;
+        width: 100%;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(5, 150, 105, 0.2);
+        }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        color: #475569;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #f1f5f9;
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: #1e293b;
+    }
+
+    .text-emerald {
+        color: #059669;
+    }
+
+    /* Takvim Kutusu Görseli */
+    .ui-datepicker {
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border: none;
+        padding: 10px;
+        z-index: 999 !important;
+    }
+
+    .ui-datepicker-header {
+        background: #059669;
+        color: white;
+        border-radius: 8px;
+        border: none;
+    }
+</style>
+
+<div class="checkout-container">
+    <div class="d-flex align-items-center gap-3 mb-5">
+        <a href="javascript:history.back()" class="btn btn-light rounded-circle p-3 border shadow-sm"><i class="fas fa-chevron-left text-muted"></i></a>
+        <h1 class="fw-bold mb-0">Rezervasyonu Tamamla</h1>
     </div>
 
-    <div class="mb-3">
-        <label for="BitisTarihi" class="form-label"><strong>Bitiş Tarihi:</strong></label>
-        <input type="date" class="form-control" id="BitisTarihi" name="BitisTarihi"
-               value="@Model.BitisTarihi.ToString("yyyy-MM-dd")" required />
+    <div class="row g-5">
+        <div class="col-lg-7">
+            <form method="post" action="/Rezervasyon/OnaylaRezervasyon" id="resForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="EvID" value="@Model.EvID" />
+
+                <div class="card-custom mb-4">
+                    <h4 class="fw-bold mb-4"><i class="far fa-calendar-alt me-2 text-emerald"></i> Tarih Seçimi</h4>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-custom">Giriş Tarihi</label>
+                            <input type="text" class="form-control input-custom" id="BaslangicTarihi" name="BaslangicTarihi" value="@Model.BaslangicTarihi.ToString("yyyy-MM-dd")" autocomplete="off" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-custom">Çıkış Tarihi</label>
+                            <input type="text" class="form-control input-custom" id="BitisTarihi" name="BitisTarihi" value="@Model.BitisTarihi.ToString("yyyy-MM-dd")" autocomplete="off" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-custom mb-4">
+                    <h4 class="fw-bold mb-4"><i class="far fa-comment-dots me-2 text-emerald"></i> Ev Sahibine Not</h4>
+                    <textarea name="Not" class="form-control input-custom" rows="4" placeholder="Örn: Erken giriş yapmak istiyoruz..."></textarea>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="summary-card p-4">
+                <div class="d-flex gap-3 mb-4 pb-4 border-bottom">
+                    <img src="@Model.Ev?.GorselYolu" class="rounded-4 shadow-sm" width="110" height="90" style="object-fit: cover;" />
+                    <div>
+                        <h6 class="fw-bold mb-1">@Model.Ev?.Baslik</h6>
+                        <div class="small text-muted"><i class="fas fa-location-dot me-1"></i> @Model.Ev?.Konum</div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-4">Fiyat Özeti</h5>
+                <div class="price-row">
+                    <span>₺@Model.Ev?.Fiyat.ToString("N0") x <span id="nightCount">1</span> gece</span>
+                    <span id="subTotal">₺0</span>
+                </div>
+                <div class="price-row">
+                    <span>Hizmet Bedeli</span>
+                    <span>₺200</span>
+                </div>
+                <div class="total-row">
+                    <span>Toplam</span>
+                    <span id="grandTotal">₺0</span>
+                </div>
+
+                <button type="button" onclick="document.getElementById('resForm').submit()" class="btn-confirm mt-4">
+                    <i class="fas fa-lock me-2"></i> Rezervasyonu Onayla
+                </button>
+            </div>
+        </div>
     </div>
+</div>
 
-    <button type="submit" class="btn btn-success">Rezervasyonu Onayla</button>
-</form>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
 
+    <script>
+        $(function () {
+            const rezerveTarihler = @Html.Raw(ViewBag.RezerveTarihlerJson ?? "[]");
+            const gunlukFiyat = @(Model.Ev?.Fiyat ?? 0);
+            const hizmetBedeli = 200;
 
+            function disableDates(date) {
+                const d = $.datepicker.formatDate('yy-mm-dd', date);
+                return [rezerveTarihler.indexOf(d) == -1];
+            }
 
+            function hesapla() {
+                const bas = $("#BaslangicTarihi").datepicker("getDate");
+                const bit = $("#BitisTarihi").datepicker("getDate");
+
+                if (bas && bit) {
+                    const fark = Math.round((bit - bas) / (1000 * 60 * 60 * 24));
+                    if (fark > 0) {
+                        const sub = fark * gunlukFiyat;
+                        $("#nightCount").text(fark);
+                        $("#subTotal").text("₺" + sub.toLocaleString('tr-TR'));
+                        $("#grandTotal").text("₺" + (sub + hizmetBedeli).toLocaleString('tr-TR'));
+                    }
+                }
+            }
+
+            // TAKVİMLERİ BURADA AKTİF EDİYORUZ
+            $("#BaslangicTarihi").datepicker({
+                dateFormat: "yy-mm-dd",
+                minDate: 0,
+                beforeShowDay: disableDates,
+                onSelect: function (selectedDate) {
+                    const nextDay = new Date(selectedDate);
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    $("#BitisTarihi").datepicker("option", "minDate", nextDay);
+                    hesapla();
+                }
+            });
+
+            $("#BitisTarihi").datepicker({
+                dateFormat: "yy-mm-dd",
+                minDate: 1,
+                beforeShowDay: disableDates,
+                onSelect: function () {
+                    hesapla();
+                }
+            });
+
+            hesapla(); // İlk açılışta çalıştır
+        });
+    </script>
+}

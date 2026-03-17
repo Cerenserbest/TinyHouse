@@ -21,5 +21,8 @@ namespace TinyHouseReservation.Models
 
         public DateTime YorumTarihi { get; set; }
         public int RezervasyonID { get; set; }
+        public string? Yanit { get; set; }
+        public Ev? Ev { get; set; } 
+
     }
 }

@@ -16,8 +16,8 @@ namespace TinyHouseKiraci.Data
             this.connectionString = connectionString;
         }
 
-        // Filtreli ev listeleme (fiyat aralığı ve konuma göre)
-        public List<Ev> EvleriGetir(decimal? minFiyat, decimal? maxFiyat, string konum)
+        // Hata buradaydı: 4. parametre olan 'sirala' eklendi
+        public List<Ev> EvleriGetir(decimal? minFiyat, decimal? maxFiyat, string konum, string sirala)
         {
             var evler = new List<Ev>();
 
@@ -35,6 +35,20 @@ namespace TinyHouseKiraci.Data
 
                 if (!string.IsNullOrEmpty(konum))
                     sql += " AND Konum LIKE '%' + @konum + '%'";
+
+                // SIRALAMA MANTIĞI:
+                if (sirala == "fiyat_artan")
+                {
+                    sql += " ORDER BY Fiyat ASC";
+                }
+                else if (sirala == "fiyat_azalan")
+                {
+                    sql += " ORDER BY Fiyat DESC";
+                }
+                else
+                {
+                    sql += " ORDER BY EvID DESC"; // Varsayılan sıralama
+                }
 
                 using (var cmd = new SqlCommand(sql, conn))
                 {
@@ -66,23 +80,18 @@ namespace TinyHouseKiraci.Data
                     }
                 }
             }
-
             return evler;
         }
 
-        // Ev detay bilgisi alma (EvID ile)
         public Ev GetById(int evID)
         {
             Ev ev = null;
-
             using (var conn = _db.GetConnection())
             {
                 conn.Open();
-
                 using (var cmd = new SqlCommand("SELECT * FROM Ev WHERE EvID = @id", conn))
                 {
                     cmd.Parameters.AddWithValue("@id", evID);
-
                     using (var reader = cmd.ExecuteReader())
                     {
                         if (reader.Read())
@@ -102,15 +111,12 @@ namespace TinyHouseKiraci.Data
                     }
                 }
             }
-
             return ev;
         }
 
-        internal object GetSonRezervasyonlar(string kullaniciAdi, int v) => throw new NotImplementedException();
+        // Not: Bu metodlar Controller'da hata vermemesi için boş bırakıldı, ihtiyaca göre doldurulmalı
+        internal object GetSonRezervasyonlar(string kullaniciAdi, int v) => new List<RezervasyonDetay>();
 
-        internal object GetToplamRezervasyonSayisi(string kullaniciAdi)
-        {
-            throw new NotImplementedException();
-        }
+        internal object GetToplamRezervasyonSayisi(string kullaniciAdi) => 0;
     }
 }

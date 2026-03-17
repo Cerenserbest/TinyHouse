@@ -1,0 +1,207 @@
+﻿@model List<TinyHouseReservation.Models.Ev>
+
+@{
+    ViewData["Title"] = "Popüler Evler";
+}
+
+<style>
+    /* Genel Stil Ayarları */
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Geri Dön Butonu */
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        color: #6c757d;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        padding: 10px 20px;
+        border-radius: 50px;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border: 1px solid #eee;
+    }
+
+        .btn-back:hover {
+            color: #007bff;
+            transform: translateX(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+        }
+
+    /* Ev Kartları */
+    .house-card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        position: relative;
+    }
+
+        .house-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+
+    /* Resim Alanı */
+    .image-container {
+        position: relative;
+        height: 250px;
+        overflow: hidden;
+        background-color: #e9ecef;
+    }
+
+    .house-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .house-card:hover .house-image {
+        transform: scale(1.1);
+    }
+
+    /* Rozetler */
+    .badge-popular {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: rgba(255, 255, 255, 0.95);
+        color: #007bff;
+        font-weight: 700;
+        padding: 8px 15px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        z-index: 2;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .badge-rating {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(255, 255, 255, 0.95);
+        color: #333;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        z-index: 2;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* İçerik Alanı */
+    .card-body-custom {
+        padding: 1.5rem;
+    }
+
+    .house-title {
+        color: #007bff;
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .location-text {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .price-tag {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #28a745;
+    }
+
+    /* İncele Butonu */
+    .btn-detail {
+        background-color: #007bff;
+        color: white;
+        border-radius: 50px;
+        padding: 10px 28px;
+        font-weight: 600;
+        border: none;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+        .btn-detail:hover {
+            background-color: #0056b3;
+            color: white;
+            transform: scale(1.05);
+        }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex align-items-center mb-4">
+        <a href="javascript:history.back()" class="btn-back">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="me-2">
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+            Geri Dön
+        </a>
+    </div>
+
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold" style="color: #007bff;">Popüler Evler</h2>
+        <p class="text-muted fs-5">Kullanıcılarımız tarafından en yüksek puanı alan evler.</p>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var ev in Model)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="house-card h-100">
+                    <div class="image-container">
+                        @* Veritabanından gelen GorselYolu kullanılıyor *@
+                        <img src="@ev.GorselYolu" class="house-image" alt="@ev.Baslik"
+                             onerror="this.src='https://images.unsplash.com/photo-1510798831971-661eb04b3739?q=80&w=1000&auto=format&fit=crop'">
+
+                        <div class="badge-popular">🔥 Popüler</div>
+                        <div class="badge-rating">
+                            <span style="color: #ffc107;">★</span> @ev.OrtalamaPuan.ToString("0.0")
+                        </div>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <h5 class="house-title">@ev.Baslik</h5>
+                        <div class="location-text">
+                            <span>📍</span> @ev.Konum
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                            <div>
+                                <span class="price-tag">₺@ev.Fiyat.ToString("N0")</span>
+                                <span class="text-muted" style="font-size: 0.85rem;">/ gece</span>
+                            </div>
+
+                            <a asp-controller="Ev"
+                               asp-action="Detay"
+                               asp-route-id="@ev.EvID"
+                               class="btn btn-detail">
+                                İncele
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

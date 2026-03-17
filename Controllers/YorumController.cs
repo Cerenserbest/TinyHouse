@@ -9,9 +9,16 @@ namespace TinyHouseReservations.Controllers
 {
     public class YorumController : Controller
     {
-        private readonly YorumRepository _yorumRepo = new YorumRepository();
+        private readonly YorumRepository _yorumRepo;
+        private readonly EvRepository _evRepo;
 
-        // GET: Yorum/Ekle?evId=...&rezervasyonId=...
+        
+        public YorumController()
+        {
+            _yorumRepo = new YorumRepository();
+            _evRepo = new EvRepository();
+        }
+        
         [HttpGet]
         public IActionResult Ekle(int evId, int rezervasyonId)
         {
@@ -35,7 +42,7 @@ namespace TinyHouseReservations.Controllers
 
             model.KiraciID = kullaniciID.Value;
 
-            // Kendi evine yorum yapılmasını engelle
+            
             var evRepo = new EvRepository();
             var ev = evRepo.GetById(model.EvID);
 
@@ -77,17 +84,50 @@ namespace TinyHouseReservations.Controllers
             return RedirectToAction("Rezervasyonlarim", "Rezervasyon");
         }
 
-        // GET: Yorum/Index?evId=...
-        public IActionResult Index(int evId)
+        
+        public IActionResult Index(int? evId)
         {
-            if (evId <= 0)
+            if (evId == null || evId <= 0)
             {
-                return BadRequest("Ev ID belirtilmedi.");
+                return Content("HATA: evId boş geldi"); 
             }
 
-            var yorumlar = _yorumRepo.GetByEvId(evId);
-            ViewBag.EvID = evId;
+            var yorumlar = _yorumRepo.GetByEvId(evId.Value);
+            ViewBag.EvID = evId.Value;
             return View(yorumlar);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Yanitla(int YorumID, string Yanit)
+        {
+            var yorum = _yorumRepo.GetById(YorumID);
+            if (yorum == null)
+            {
+                TempData["Hata"] = "Yorum bulunamadı.";
+                return RedirectToAction("EvSahibiYorumlar");
+            }
+
+            yorum.Yanit = Yanit;
+            _yorumRepo.Update(yorum);
+
+            TempData["Mesaj"] = "Yanıt başarıyla eklendi.";
+            return RedirectToAction("Index", "Ev");
+
+        }
+
+        public IActionResult EvSahibiYorumlar()
+        {
+            int? evSahibiID = HttpContext.Session.GetInt32("KullaniciID");
+            if (evSahibiID == null)
+            {
+                TempData["Hata"] = "Lütfen giriş yapınız.";
+                return RedirectToAction("Giris", "Kullanici");
+            }
+
+            var yorumlar = _yorumRepo.GetYorumlarByEvSahibiID(evSahibiID.Value);
+            return View("EvSahibiYorumlar", yorumlar); 
+        }
+
     }
 }

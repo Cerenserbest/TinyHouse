@@ -1,49 +1,173 @@
 ﻿@model TinyHouseReservation.Models.Yorum
 
 @{
-    ViewData["Title"] = "Yorum Ekle";
+    ViewData["Title"] = "Deneyiminizi Değerlendirin";
 }
 
-<h2>Yorum Ekle</h2>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-@if (ViewBag.HataMesaji != null)
-{
-    <div class="alert alert-danger">@ViewBag.HataMesaji</div>
-}
+<style>
+    body {
+        background-color: #F4F7F9;
+        font-family: 'Inter', sans-serif;
+    }
 
-<form asp-controller="Yorum" asp-action="Ekle" method="post">
-    @Html.AntiForgeryToken()
+    .f-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        padding: 40px;
+        border: none;
+    }
 
-    <input type="hidden" asp-for="EvID" value="@Model.EvID" />
-    <input type="hidden" asp-for="RezervasyonID" value="@Model.RezervasyonID" />
+    /* --- YILDIZ SEÇİCİ DÜZELTİLMİŞ CSS --- */
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse; /* Sağdan sola dizilim (seçim mantığı için şart) */
+        justify-content: center;
+        gap: 12px;
+    }
 
-    <div class="form-group mb-3">
-        <label asp-for="Puan" class="form-label"></label>
-        <select asp-for="Puan" class="form-control" required>
-            <option value="">-- Puan Seçiniz --</option>
-            @for (int i = 1; i <= 5; i++)
-            {
-                if (Model.Puan == i)
-                {
-                    <option value="@i" selected="selected">@i</option>
-                }
-                else
-                {
-                    <option value="@i">@i</option>
-                }
-            }
-        </select>
-        <span asp-validation-for="Puan" class="text-danger"></span>
+        .star-rating input {
+            display: none; /* Radyo butonları gizli */
+        }
+
+        .star-rating label {
+            font-size: 42px;
+            color: #e2e8f0; /* Varsayılan boş yıldız rengi */
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Tıklanan yıldız ve öncesindekileri boya */
+        .star-rating input:checked ~ label {
+            color: #fbbf24;
+        }
+
+        /* Üzerine gelince (Hover) efektleri */
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #f59e0b;
+            transform: scale(1.1);
+        }
+
+    .f-input {
+        border-radius: 16px;
+        border: 2px solid #f1f5f9;
+        padding: 15px;
+        background: #f8fafc;
+        transition: all 0.3s;
+    }
+
+        .f-input:focus {
+            border-color: #10b981;
+            background: white;
+            box-shadow: none;
+        }
+
+    .btn-send {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        padding: 16px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 8px 20px rgba(5, 150, 105, 0.2);
+        transition: all 0.3s;
+        width: 100%;
+    }
+
+        .btn-send:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(5, 150, 105, 0.3);
+            color: white;
+        }
+
+    .back-btn {
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .back-btn:hover {
+            color: #10b981;
+        }
+</style>
+
+<div class="container py-5">
+    <div class="mb-4">
+        <a href="javascript:history.back()" class="back-btn">
+            <i class="bi bi-arrow-left fs-5"></i>
+            <span>Rezervasyonlara Geri Dön</span>
+        </a>
     </div>
 
-    <div class="form-group mb-3">
-        <label asp-for="YorumMetni" class="form-label">Yorumunuz (opsiyonel)</label>
-        <textarea asp-for="YorumMetni" class="form-control" rows="4">@Model.YorumMetni</textarea>
-        <span asp-validation-for="YorumMetni" class="text-danger"></span>
-    </div>
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="f-card">
+                <div class="text-center mb-5">
+                    <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex p-3 mb-3">
+                        <i class="bi bi-chat-heart text-success fs-1"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark">Deneyiminizi Değerlendirin</h2>
+                    <p class="text-muted">Konaklamanız nasıldı? TinyHouse sahibi için geri bildiriminiz çok değerli.</p>
+                </div>
 
-    <button type="submit" class="btn btn-primary">Gönder</button>
-</form>
+                @if (ViewBag.HataMesaji != null)
+                {
+                    <div class="alert alert-danger rounded-4 border-0 shadow-sm mb-4">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> @ViewBag.HataMesaji
+                    </div>
+                }
+
+                <form asp-controller="Yorum" asp-action="Ekle" method="post">
+                    @Html.AntiForgeryToken()
+
+                    @* ID'leri Saklıyoruz (Kritik) *@
+                    <input type="hidden" asp-for="EvID" />
+                    <input type="hidden" asp-for="RezervasyonID" />
+
+                    <div class="mb-5 text-center">
+                        <label class="form-label fw-bold d-block mb-3">Genel Değerlendirme</label>
+                        <div class="star-rating">
+                            @for (int i = 5; i >= 1; i--)
+                            {
+                                @* id="star-@i" şeklinde ayrıldı, label'larla eşleşmesi sağlandı *@
+                                <input type="radio" id="star-@i" asp-for="Puan" value="@i" required />
+                                <label for="star-@i" class="bi bi-star-fill" title="@i Yıldız"></label>
+                            }
+                        </div>
+                        <span asp-validation-for="Puan" class="text-danger small mt-2 d-block"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="YorumMetni" class="form-label fw-bold">Yorumunuz</label>
+                        <textarea asp-for="YorumMetni" class="form-control f-input" rows="5"
+                                  placeholder="Evin temizliği, konumu veya ev sahibi hakkında neler söylemek istersin? (Opsiyonel)"></textarea>
+                        <div class="d-flex justify-content-between mt-2">
+                            <span class="text-muted small">Minimum 10 karakter önerilir</span>
+                            <span asp-validation-for="YorumMetni" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-send mb-3">
+                        <i class="bi bi-send-fill me-2"></i> Değerlendirmeyi Gönder
+                    </button>
+
+                    <p class="text-center text-xs text-muted small mt-3">
+                        Yorumunuz yayınlandığında diğer misafirler tarafından görülebilecektir.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     @await Html.PartialAsync("_ValidationScriptsPartial")

@@ -1,54 +1,162 @@
 ﻿@model List<TinyHouseReservation.Models.Ev>
 
-<h2>İlanlarım</h2>
-@if (TempData["SilmeHatasi"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["SilmeHatasi"]
-    </div>
+@{
+    ViewData["Title"] = "İlanlarım";
 }
 
-<table class="table table-bordered table-hover">
-    <thead class="thead-dark">
-        <tr>
-            <th>Başlık</th>
-            <th>Fiyat (₺)</th>
-            <th>Konum</th>
-            <th>Durum</th>
-            <th>İşlem</th>
-            <th>Yorumlar</th> <!-- Yeni sütun -->
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var ev in Model)
-        {
-            <tr>
-                <td>@ev.Baslik</td>
-                <td>@ev.Fiyat</td>
-                <td>@ev.Konum</td>
-                <td>@(ev.Durum ? "Aktif" : "Pasif")</td>
-                <td>
-                    <a class="btn btn-sm btn-warning" href="/Ev/Duzenle/@ev.EvID">Düzenle</a>
-                    <a class="btn btn-sm btn-danger" href="/Ev/Sil/@ev.EvID">Sil</a>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
 
-                    @if (ev.Durum)
-                    {
-                        <a href="/Ev/DurumDegistir/@ev.EvID?aktifMi=false" class="btn btn-sm btn-outline-secondary">Pasife Al</a>
-                    }
-                    else
-                    {
-                        <a href="/Ev/DurumDegistir/@ev.EvID?aktifMi=true" class="btn btn-sm btn-outline-success">Aktife Al</a>
-                    }
-                </td>
-                <td>
-                    <a asp-controller="Yorum" asp-action="Ekle" asp-route-evId="@ev.EvID" class="btn btn-sm btn-primary mb-1">
-                        Yorum Yap
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/30 font-sans text-gray-900 pb-12">
+
+    <div class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <a href="javascript:history.back()" class="p-2 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
                     </a>
-                    <a asp-controller="Yorum" asp-action="Listele" asp-route-evId="@ev.EvID" class="btn btn-sm btn-secondary">
-                        Yorumları Görüntüle
+                    <a asp-controller="Ev" asp-action="Index" class="p-2 hover:bg-gray-100 rounded-lg text-gray-600 transition-colors">
+                        <i data-lucide="home" class="w-5 h-5"></i>
                     </a>
-                </td>
-            </tr>
+                    <div class="h-6 w-px bg-gray-300 mx-1"></div>
+                    <h2 class="text-lg font-semibold text-gray-800">İlanlarım</h2>
+                </div>
+                <a asp-action="Ekle" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all text-sm font-medium">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Yeni İlan Ekle
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        @if (TempData["SilmeHatasi"] != null)
+        {
+            <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-r-lg shadow-sm">
+                <div class="flex items-center">
+                    <i data-lucide="alert-circle" class="w-5 h-5 mr-2"></i>
+                    @TempData["SilmeHatasi"]
+                </div>
+            </div>
         }
-    </tbody>
-</table>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-sm text-gray-500 font-medium uppercase tracking-wider">Toplam İlan</p>
+                <p class="text-3xl font-bold text-gray-900 mt-1">@Model.Count</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-sm text-gray-500 font-medium uppercase tracking-wider">Aktif İlan</p>
+                <p class="text-3xl font-bold text-green-600 mt-1">@Model.Count(x => x.Durum)</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-sm text-gray-500 font-medium uppercase tracking-wider">Pasif İlan</p>
+                <p class="text-3xl font-bold text-gray-400 mt-1">@Model.Count(x => !x.Durum)</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+            @foreach (var ev in Model)
+            {
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all p-4 md:p-6">
+                    <div class="flex flex-col md:flex-row md:items-center gap-6">
+
+                        <div class="w-full md:w-32 h-24 bg-gray-100 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-gray-100">
+                            @if (!string.IsNullOrEmpty(ev.GorselYolu)) // Senin modelindeki görsel değişken adını (Gorsel/GorselYolu) kontrol et
+                            {
+                                <img src="@ev.GorselYolu" alt="@ev.Baslik" class="w-full h-full object-cover" />
+                            }
+                            else
+                            {
+                                <i data-lucide="image" class="w-8 h-8 text-gray-300"></i>
+                            }
+                        </div>
+
+                        <div class="flex-1 space-y-1">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-900">@ev.Baslik</h3>
+                                    <div class="flex items-center text-gray-500 text-sm mt-1">
+                                        <i data-lucide="map-pin" class="w-4 h-4 mr-1"></i>
+                                        @ev.Konum
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-bold text-blue-600">₺@ev.Fiyat.ToString("N0")</div>
+                                    <div class="text-xs text-gray-400">gecelik</div>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex items-center gap-3">
+                                @if (ev.Durum)
+                                {
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
+                                        Aktif
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400 mr-1.5"></span>
+                                        Pasif
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 md:border-l md:pl-6 border-gray-100">
+                            <a href="/Ev/Duzenle/@ev.EvID" class="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors title="Düzenle">
+                                <i data-lucide="edit-3" class="w-5 h-5"></i>
+                            </a>
+
+                            <a href="/Ev/Sil/@ev.EvID" onclick="return confirm('Silmek istediğinizden emin misiniz?')" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Sil">
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                            </a>
+
+                            <div class="h-8 w-px bg-gray-100 mx-1 hidden md:block"></div>
+
+                            @if (ev.Durum)
+                            {
+                                <a href="/Ev/DurumDegistir/@ev.EvID?aktifMi=false" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                                    <i data-lucide="eye-off" class="w-4 h-4"></i>
+                                    Pasife Al
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="/Ev/DurumDegistir/@ev.EvID?aktifMi=true" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    Aktife Al
+                                </a>
+                            }
+
+                            <a asp-controller="Yorum" asp-action="Index" asp-route-evId="@ev.EvID" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-blue-600 border border-blue-200 hover:bg-blue-50 rounded-lg transition-colors">
+                                <i data-lucide="message-square" class="w-4 h-4"></i>
+                                Yorumlar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-300 mt-6">
+                <i data-lucide="home" class="w-12 h-12 text-gray-300 mx-auto mb-4"></i>
+                <h3 class="text-lg font-medium text-gray-900">Henüz bir ilanınız yok</h3>
+                <p class="text-gray-500 mt-1">İlk tiny house ilanınızı hemen ekleyerek başlayın.</p>
+                <a asp-action="Ekle" class="mt-6 inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-medium">
+                    <i data-lucide="plus" class="w-5 h-5"></i> İlan Ekle
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>

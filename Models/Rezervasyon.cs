@@ -9,13 +9,15 @@
         public DateTime BitisTarihi { get; set; }
         public string Durum { get; set; }
         public bool OdemeDurumu { get; set; }
+        public string KiraciAdSoyad { get; set; }
         public int? KiraciID { get; set; }
 
-        // Görüntüleme için ek alanlar
+        public Ev? Ev { get; set; }
         public string EvBaslik { get; set; } = "";
         public string KullaniciAd { get; set; } = "";
 
-        // 👇 Bunu ekliyorsun
+       
         public string Konum { get; set; } = "";
+        public decimal ToplamFiyat { get; set; }
     }
 }

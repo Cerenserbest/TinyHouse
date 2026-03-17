@@ -9,7 +9,7 @@ namespace TinyHouseReservation.Models
         public string Email { get; set; } = string.Empty;
         public string Sifre { get; set; } = string.Empty;
         public int RolID { get; set; }
-        public bool Durum { get; set; } // true = aktif, false = pasif
+        public bool Durum { get; set; } 
         public DateTime KayitTarihi { get; internal set; }
     }
 }

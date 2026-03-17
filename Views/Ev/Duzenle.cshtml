@@ -1,43 +1,124 @@
 ﻿@model TinyHouseReservation.Models.Ev
 
-<h2>İlan Düzenle</h2>
+@{
+    ViewData["Title"] = "İlan Düzenle";
+}
 
-<form asp-action="Duzenle" method="post" class="form">
-    <input type="hidden" asp-for="EvID" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
 
-    <div class="form-group">
-        <label>Başlık</label>
-        <input asp-for="Baslik" class="form-control" required />
+<div class="min-h-screen bg-[#E3EAF0] pb-12 font-sans">
+    <div class="bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <h1 class="text-3xl font-bold text-gray-900">@ViewData["Title"]</h1>
+            <p class="text-gray-500 mt-1">Tiny house ilanınızı güncelleyin ve misafirlerinize en iyi şekilde sunun.</p>
+        </div>
     </div>
 
-    <div class="form-group">
-        <label>Açıklama</label>
-        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 md:p-10">
+                <form asp-action="Duzenle" method="post" enctype="multipart/form-data" class="space-y-8">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="EvID" />
+
+                    <div>
+                        <label asp-for="Baslik" class="block text-sm font-bold text-gray-700 mb-2">Başlık</label>
+                        <input asp-for="Baslik"
+                               class="w-full h-12 px-5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all font-medium text-gray-900"
+                               placeholder="İlan başlığını girin" required />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label asp-for="Konum" class="block text-sm font-bold text-gray-700 mb-2">Konum</label>
+                            <div class="relative">
+                                <i data-lucide="map-pin" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                <input asp-for="Konum"
+                                       class="w-full h-12 pl-12 pr-5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all font-medium"
+                                       placeholder="Şehir, bölge" required />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="Fiyat" class="block text-sm font-bold text-gray-700 mb-2">Fiyat</label>
+                            <div class="relative">
+                                <input asp-for="Fiyat" type="number" step="0.01"
+                                       class="w-full h-12 px-5 pr-12 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all font-bold text-emerald-600"
+                                       placeholder="1.200,00" required />
+                                <span class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 font-bold">₺</span>
+                            </div>
+                            <p class="mt-1 text-xs text-gray-400 italic">Gecelik konaklama bedeli</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="Aciklama" class="block text-sm font-bold text-gray-700 mb-2">Açıklama</label>
+                        <textarea asp-for="Aciklama" rows="5"
+                                  class="w-full p-5 bg-gray-50 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all resize-none text-gray-700 leading-relaxed"
+                                  placeholder="İlanınızın detaylı açıklamasını yazın..."></textarea>
+                    </div>
+
+                    <div class="bg-gray-50 border border-gray-100 rounded-2xl p-5 flex items-center justify-between">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-800">Aktif mi?</label>
+                            <p class="text-xs text-gray-500">İlan aktif olduğunda misafirler tarafından görünebilir.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input asp-for="Durum" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 transition-colors"></div>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-3">Resim Yükle</label>
+                        <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-200 rounded-2xl cursor-pointer bg-gray-50 hover:bg-gray-100 hover:border-blue-400 transition-all group">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <i data-lucide="upload-cloud" class="w-8 h-8 text-gray-400 mb-2 group-hover:text-blue-500 transition-colors"></i>
+                                <p class="text-xs text-gray-500" id="fileNameDisplay">
+                                    <span class="font-bold text-blue-600">Yeni bir dosya seç</span> veya sürükle
+                                </p>
+                            </div>
+                            <input name="ResimDosyasi" type="file" class="hidden" accept="image/*" onchange="updateFileName(this)" />
+                        </label>
+                    </div>
+
+                    <div class="pt-8 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
+                        <button type="submit" class="flex-1 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-lg shadow-blue-100 font-bold text-lg transition-all active:scale-95">
+                            Güncelle
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex gap-4">
+                <a href="javascript:history.back()" class="text-gray-500 hover:text-gray-900 flex items-center gap-2 font-medium transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Geri Dön
+                </a>
+                <a asp-controller="Ev" asp-action="Index" class="text-gray-500 hover:text-blue-600 flex items-center gap-2 font-medium transition-colors">
+                    <i data-lucide="home" class="w-4 h-4"></i> Ana Sayfa
+                </a>
+            </div>
+
+            <div class="p-4 bg-blue-50 border border-blue-100 rounded-2xl max-w-sm flex items-start gap-3">
+                <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0"></i>
+                <p class="text-[11px] text-blue-800 leading-relaxed">
+                    <strong>Bilgi:</strong> Kaliteli fotoğraflar ve detaylı açıklamalar ilanınızın etkileşimini %40 oranında artırır.
+                </p>
+            </div>
+        </div>
     </div>
+</div>
 
-    <div class="form-group">
-        <label>Konum</label>
-        <input asp-for="Konum" class="form-control" required />
-    </div>
+<script>
+    lucide.createIcons();
 
-    <div class="form-group">
-        <label>Fiyat</label>
-        <input asp-for="Fiyat" type="number" step="0.01" class="form-control" required />
-    </div>
-
-    <div class="form-group">
-        <label>Durum</label>
-        <select asp-for="Durum" class="form-control">
-            <option value="true">Aktif</option>
-            <option value="false">Pasif</option>
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label>Görsel Yolu</label>
-        <input asp-for="GorselYolu" class="form-control" />
-    </div>
-
-    <button type="submit" class="btn btn-primary">Güncelle</button>
-
-</form>
+    function updateFileName(input) {
+        const display = document.getElementById('fileNameDisplay');
+        if (input.files && input.files[0]) {
+            display.innerHTML = `<span class="font-bold text-emerald-600">Seçildi:</span> ${input.files[0].name}`;
+        }
+    }
+</script>

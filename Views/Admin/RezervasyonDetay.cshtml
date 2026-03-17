@@ -1,57 +1,222 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
-@@model TinyHouseReservation.Models.Rezervasyon
+﻿@model TinyHouseReservation.Models.Rezervasyon
 
 @{
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
-    ViewData["Title"] = "Rezervasyon Detayı";
+    ViewData["Title"] = "Rezervasyon Detayı #" + Model.RezervasyonID;
 }
 
-<h2>Rezervasyon Detayı</h2>
+<style>
+    /* Kart ve Konteynır Tasarımı */
+    .detail-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: none;
+        margin-bottom: 1.5rem;
+    }
 
-<table class="table table-bordered">
-    <tr>
-        <th>Rezervasyon ID</th>
-        <td>@Model.RezervasyonID</td>
-    </tr>
-    <tr>
-        <th>Ev Başlığı</th>
-        <td>@Model.EvBaslik</td>
-    </tr>
-    <tr>
-        <th>Konum</th>
-        <td>@Model.Konum</td>
-    </tr>
-    <tr>
-        <th>Kullanıcı Adı</th>
-        <td>@Model.KullaniciAd</td>
-    </tr>
-    <tr>
-        <th>Ev ID</th>
-        <td>@Model.EvID</td>
-    </tr>
-    <tr>
-        <th>Kullanıcı ID</th>
-        <td>@Model.KullaniciID</td>
-    </tr>
-    <tr>
-        <th>Başlangıç Tarihi</th>
-        <td>@Model.BaslangicTarihi.ToShortDateString()</td>
-    </tr>
-    <tr>
-        <th>Bitiş Tarihi</th>
-        <td>@Model.BitisTarihi.ToShortDateString()</td>
-    </tr>
-    <tr>
-        <th>Ödeme Durumu</th>
-        <td>@Model.OdemeDurumu</td>
-    </tr>
-    <tr>
-        <th>Durum</th>
-        <td>@(Model.Durum == "Aktif" ? "Aktif" : "İptal")</td>
+    .card-header-custom {
+        background-color: #f8f9fa;
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid #eee;
+        font-weight: 700;
+        color: #1a237e;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
 
-    </tr>
-</table>
+    /* Geri Dön Butonu */
+    .btn-back-link {
+        display: inline-flex;
+        align-items: center;
+        color: #6c757d;
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 1rem;
+        transition: color 0.2s;
+    }
+
+        .btn-back-link:hover {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+    /* Veri Etiketleri */
+    .data-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+    }
+
+    .data-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #212529;
+    }
+
+    /* Badge (Rozet) Stilleri */
+    .badge-soft-success {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .badge-soft-danger {
+        background-color: #ffebee;
+        color: #c62828;
+    }
+
+    .badge-soft-warning {
+        background-color: #fff8e1;
+        color: #f9a825;
+    }
+
+    /* Sağ Taraf Mini İkonlar */
+    .info-icon-box {
+        width: 40px;
+        height: 40px;
+        background-color: #f0f4ff;
+        color: #1a237e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        margin-right: 12px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <a href="/Admin/Rezervasyonlar" class="btn btn-back-link">
+            <i class="bi bi-arrow-left me-2"></i> Rezervasyon Listesine Dön
+        </a>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="fw-bold m-0">Rezervasyon Detayı <span class="text-muted font-monospace">#@Model.RezervasyonID.ToString().PadLeft(5, '0')</span></h2>
+            <button onclick="window.print()" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="bi bi-printer me-2"></i> Yazdır
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="detail-card">
+                <div class="card-header-custom">
+                    <span><i class="bi bi-info-circle me-2"></i> Konaklama Bilgileri</span>
+                    @* DURUM KONTROLÜ DÜZELTİLDİ *@
+                    @if (Model.Durum == "Onaylandi" || Model.Durum == "Aktif")
+                    {
+                        <span class="badge badge-soft-success rounded-pill px-3 py-2">Onaylandı</span>
+                    }
+                    else if (Model.Durum == "Beklemede")
+                    {
+                        <span class="badge badge-soft-warning rounded-pill px-3 py-2">Beklemede</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-soft-danger rounded-pill px-3 py-2">İptal Edildi</span>
+                    }
+                </div>
+                <div class="p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="data-label">Giriş Tarihi</div>
+                            <div class="data-value"><i class="bi bi-calendar-check me-2 text-primary"></i> @Model.BaslangicTarihi.ToString("dd MMMM yyyy")</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="data-label">Çıkış Tarihi</div>
+                            <div class="data-value"><i class="bi bi-calendar-x me-2 text-primary"></i> @Model.BitisTarihi.ToString("dd MMMM yyyy")</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="data-label">Ödeme Durumu</div>
+                            <div class="data-value">
+                                @(Model.OdemeDurumu ? "✅ Ödendi" : "❌ Ödeme Bekleniyor")
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="data-label">Rezervasyon ID</div>
+                            <div class="data-value text-muted font-monospace">@Model.RezervasyonID</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="card-header-custom">
+                    <span><i class="bi bi-credit-card me-2"></i> Ödeme ve Tutar Bilgileri</span>
+                </div>
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Konaklama Tutarı</span>
+                        @* FİYAT GÖSTERİMİ DÜZELTİLDİ *@
+                        <span class="fw-bold fs-5">₺ @Model.ToplamFiyat.ToString("N2")</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-dark">Genel Toplam</span>
+                        <span class="fw-bold text-success fs-3">₺ @Model.ToplamFiyat.ToString("N2")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="detail-card">
+                <div class="card-header-custom">Kullanıcı Bilgileri</div>
+                <div class="p-4 text-center">
+                    <div class="mx-auto bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: bold;">
+                        @(Model.KiraciAdSoyad?.Substring(0, 1).ToUpper() ?? "U")
+                    </div>
+                    <h5 class="fw-bold mb-1">@Model.KiraciAdSoyad</h5>
+                    <p class="text-muted small mb-4">Müşteri ID: @Model.KullaniciID</p>
+
+                    <a href="/Admin/KullaniciDuzenle/@Model.KullaniciID" class="btn btn-outline-primary btn-sm w-100 rounded-pill">
+                        <i class="bi bi-person-gear me-2"></i> Kullanıcıyı Düzenle
+                    </a>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="card-header-custom">Tiny House Bilgileri</div>
+                <div class="p-4">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="info-icon-box"><i class="bi bi-house-door-fill"></i></div>
+                        <div>
+                            <div class="data-label">İlan Başlığı</div>
+                            <div class="fw-bold small">@Model.EvBaslik</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start mb-4">
+                        <div class="info-icon-box"><i class="bi bi-geo-alt-fill"></i></div>
+                        <div>
+                            <div class="data-label">Konum</div>
+                            <div class="fw-bold small">@Model.Konum</div>
+                        </div>
+                    </div>
+
+                    <a href="/Admin/EvDuzenle/@Model.EvID" class="btn btn-outline-secondary btn-sm w-100 rounded-pill">
+                        <i class="bi bi-pencil-square me-2"></i> İlanı Düzenle
+                    </a>
+                </div>
+            </div>
+
+            @if (Model.Durum != "İptal" && Model.Durum != "Iptal")
+            {
+                <div class="detail-card">
+                    <div class="card-header-custom">Hızlı İşlemler</div>
+                    <div class="p-3">
+                        <form asp-action="RezervasyonIptal" method="post" onsubmit="return confirm('Bu rezervasyonu iptal etmek istediğinize emin misiniz?')">
+                            <input type="hidden" name="id" value="@Model.RezervasyonID" />
+                            <button type="submit" class="btn btn-danger w-100 rounded-pill mb-2">
+                                <i class="bi bi-x-circle me-2"></i> Rezervasyonu İptal Et
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

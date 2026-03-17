@@ -1,78 +1,66 @@
 ﻿@{
-    ViewData["Title"] = "Tiny House Rezervasyon Sistemi";
+    ViewData["Title"] = "Ana Sayfa";
+    // Eğer üstteki menü (Navbar) tasarımı bozuyorsa aşağıdaki satırın başındaki // işaretini kaldır:
+    // Layout = null;
 }
 
-@if (TempData["Mesaj"] != null)
-{
-    <div class="alert alert-success text-center mt-3">
-        @TempData["Mesaj"]
-    </div>
-}
+<div class="min-h-screen flex font-sans bg-gray-50">
+    <div class="hidden lg:flex lg:w-1/2 relative overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1692897990597-66575345d11f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
+                 alt="Tiny house in nature"
+                 class="w-full h-full object-cover" />
+            <div class="absolute inset-0 backdrop-blur-sm bg-black/20"></div>
+        </div>
 
-<style>
-    body {
-        background-color: #fefefc;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    .intro-section {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 90vh;
-        padding: 0 5%;
-        flex-wrap: wrap;
-    }
-
-    .intro-text {
-        max-width: 40%;
-    }
-
-        .intro-text h1 {
-            color: #4CAF50;
-            font-size: 2rem;
-            margin-bottom: 30px;
-        }
-
-    .intro-buttons a {
-        display: inline-block;
-        font-size: 1.2rem;
-        padding: 12px 25px;
-        margin: 10px 8px;
-        border-radius: 8px;
-        text-decoration: none;
-    }
-
-    .btn-green {
-        background-color: #ffc107;
-        color: black;
-        font-weight: bold;
-        border: none;
-    }
-
-    .btn-black {
-        background-color: black;
-        color: white;
-        font-weight: bold;
-        border: none;
-    }
-
-    .intro-logo img {
-        max-width: 350px;
-        height: auto;
-    }
-</style>
-
-<div class="intro-section">
-    <div class="intro-text">
-        <h1>Tiny House Rezervasyon Sistemine Hoş Geldiniz.</h1>
-        <div class="intro-buttons">
-            <a href="/Kullanici/Giris" class="btn-green">giriş yap</a>
-            <a href="/Kullanici/Ekle" class="btn-black">kayıt ol</a>
+        <div class="relative z-10 flex flex-col justify-end p-12 text-white">
+            <h1 class="text-5xl font-bold mb-4 leading-tight">Doğaya Kaçış</h1>
+            <p class="text-xl text-white/90 max-w-md">
+                Nefes kesici manzaralara sahip eşsiz tiny house'ları keşfedin ve rezervasyon yapın.
+                Mükemmel doğa kaçamağınız sizi bekliyor.
+            </p>
         </div>
     </div>
-    <div class="intro-logo">
-        <img src="/images/tiny-logo.png" alt="Tiny House Logo">
+
+    <div class="flex-1 flex items-center justify-center p-8">
+        <div class="w-full max-w-md">
+            <div class="bg-white rounded-3xl shadow-2xl p-10 border border-gray-100">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-2">TinyHouse'a Hoş Geldiniz</h2>
+                    <p class="text-gray-500">Hayalinizdeki konaklamayı bulmak için bir adım atın.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <a asp-controller="Kullanici" asp-action="Giris"
+                       class="w-full flex items-center justify-center py-4 bg-[#2D5F3F] text-white rounded-2xl font-semibold text-lg hover:bg-[#234a31] transition-all shadow-lg hover:shadow-xl active:scale-[0.98]">
+                        Giriş Yap
+                    </a>
+
+                    <a asp-controller="Kullanici" asp-action="Kayit"
+                       class="w-full flex items-center justify-center py-4 border-2 border-[#2D5F3F] text-[#2D5F3F] rounded-2xl font-semibold text-lg hover:bg-[#f0fdf4] transition-all">
+                        Kayıt Ol
+                    </a>
+                </div>
+
+                <div class="relative my-8">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-white text-gray-400 italic">Doğanın içinde huzur</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-center space-x-6 text-sm text-gray-400">
+                    <a href="#" class="hover:text-[#2D5F3F]">Hakkımızda</a>
+                    <span>•</span>
+                    <a href="#" class="hover:text-[#2D5F3F]">Destek</a>
+                </div>
+            </div>
+
+            <p class="mt-8 text-center text-xs text-gray-400">
+                © 2026 TinyHouseReservation. Tüm hakları saklıdır.
+            </p>
+        </div>
     </div>
 </div>
-

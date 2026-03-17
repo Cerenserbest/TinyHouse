@@ -1,0 +1,189 @@
+﻿@model List<TinyHouseReservation.Models.RezervasyonDetay>
+
+@{
+    ViewData["Title"] = "Ev Sahibi Rezervasyon Talepleri";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<div class="min-h-screen bg-[#e3eaf0] p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">@ViewData["Title"]</h1>
+                <p class="text-gray-600">Misafirlerinizden gelen rezervasyon taleplerini yönetin.</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="javascript:history.back()" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all shadow-sm flex items-center gap-2 text-sm font-medium">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Geri Git
+                </a>
+                <a asp-controller="Ev" asp-action="Index" class="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all shadow-md flex items-center gap-2 text-sm font-medium">
+                    <i data-lucide="home" class="w-4 h-4"></i> Ana Sayfa
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["Mesaj"] != null)
+        {
+            <div class="mb-6 p-4 bg-emerald-100 border border-emerald-200 text-emerald-700 rounded-2xl text-center shadow-sm">
+                @TempData["Mesaj"]
+            </div>
+        }
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Toplam İstek</p>
+                        <p class="text-3xl font-bold text-gray-900">@(Model?.Count ?? 0)</p>
+                    </div>
+                    <div class="p-3 bg-blue-50 rounded-xl text-blue-600">
+                        <i data-lucide="calendar" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Onaylanan</p>
+                        <p class="text-3xl font-bold text-emerald-600">
+                            @Model?.Count(x => x.Durum != null &&
+                                     (x.Durum.Trim().ToLower().Replace('ı', 'i') == "onaylandi"))
+                        </p>
+                    </div>
+                    <div class="p-3 bg-emerald-50 rounded-xl text-emerald-600">
+                        <i data-lucide="check-circle" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Bekleyen</p>
+                        <p class="text-3xl font-bold text-amber-600">
+                            @Model?.Count(x => x.Durum != null &&
+                                     x.Durum.Trim().ToLower() == "beklemede")
+                        </p>
+                    </div>
+                    <div class="p-3 bg-amber-50 rounded-xl text-amber-600">
+                        <i data-lucide="clock" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">İptal Edilen</p>
+                        <p class="text-3xl font-bold text-red-600">
+                            @Model?.Count(x => x.Durum != null &&
+                                     (x.Durum.Trim().ToLower().Replace('ı', 'i') == "iptal" || x.Durum.Trim().ToLower() == "reddedildi"))
+                        </p>
+                    </div>
+                    <div class="p-3 bg-red-50 rounded-xl text-red-600">
+                        <i data-lucide="x-circle" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50/50 border-b border-gray-100">
+                        <tr>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600">Ev</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600">Kiracı</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600">Tarih Aralığı</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600">Durum</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600 text-center">Ödeme</th>
+                            <th class="px-6 py-4 text-sm font-semibold text-gray-600 text-center">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @if (Model != null && Model.Count > 0)
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr class="hover:bg-gray-50/50 transition-colors">
+                                    <td class="px-6 py-4 font-bold text-gray-900">@item.EvBaslik</td>
+                                    <td class="px-6 py-4 text-gray-600">@item.KiraciAdSoyad</td>
+                                    <td class="px-6 py-4 text-gray-500 text-sm">
+                                        <div class="flex flex-col">
+                                            <span class="font-medium text-gray-700">@item.Baslangic.ToString("dd MMM yyyy")</span>
+                                            <span class="text-xs">@item.Bitis.ToString("dd MMM yyyy")</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        @switch (item.Durum?.Trim().ToLower().Replace('ı', 'i'))
+                                        {
+                                            case "onaylandi":
+                                                <span class="inline-flex items-center justify-center px-3 py-1 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-700 min-w-[85px]">Onaylandı</span>
+                                                break;
+                                            case "beklemede":
+                                                <span class="inline-flex items-center justify-center px-3 py-1 text-[11px] font-bold rounded-full bg-amber-100 text-amber-700 min-w-[85px]">Beklemede</span>
+                                                break;
+                                            case "iptal":
+                                            case "reddedildi":
+                                                <span class="inline-flex items-center justify-center px-3 py-1 text-[11px] font-bold rounded-full bg-red-100 text-red-700 min-w-[85px]">İptal</span>
+                                                break;
+                                            default:
+                                                <span class="inline-flex items-center justify-center px-3 py-1 text-[11px] font-bold rounded-full bg-gray-100 text-gray-700 min-w-[85px]">@item.Durum</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        @if (item.OdemeDurumu)
+                                        {
+                                            <span class="inline-flex items-center gap-1 text-emerald-600 text-sm font-bold">
+                                                <i data-lucide="check" class="w-4 h-4"></i> Ödendi
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="inline-flex items-center gap-1 text-amber-600 text-sm font-bold">
+                                                <i data-lucide="alert-circle" class="w-4 h-4"></i> Ödenmedi
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        @if (!string.IsNullOrEmpty(item.Durum) && item.Durum.Trim().Equals("Beklemede", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <div class="flex justify-center gap-2">
+                                                <a asp-action="KabulEt" asp-route-id="@item.RezervasyonID" class="px-3 py-1.5 bg-emerald-600 text-white text-[11px] font-bold rounded-lg hover:bg-emerald-700 shadow-sm transition-all">Kabul Et</a>
+                                                <a asp-action="Reddet" asp-route-id="@item.RezervasyonID" class="px-3 py-1.5 bg-white border border-red-200 text-red-600 text-[11px] font-bold rounded-lg hover:bg-red-50 shadow-sm transition-all">Reddet</a>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-xs text-gray-400 italic font-medium">İşlem Yok</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                                    <div class="flex flex-col items-center">
+                                        <i data-lucide="inbox" class="w-12 h-12 text-gray-200 mb-2"></i>
+                                        <p class="font-medium text-gray-400">Henüz rezervasyon talebi yok.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>

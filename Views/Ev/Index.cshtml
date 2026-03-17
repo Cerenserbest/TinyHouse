@@ -1,115 +1,179 @@
 ﻿@model TinyHouseReservation.Models.EvDashboardViewModel
+@{
+    ViewData["Title"] = "Ev Sahibi Paneli";
+    Layout = "_HostLayout";
+}
 
 @section Styles {
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        .fade-in-up {
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 0.8s ease forwards;
+        body {
+            font-family: 'Inter', sans-serif;
         }
 
-        @@keyframes fadeInUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
         }
-
-        .hover-grow:hover {
-            transform: scale(1.05);
-            transition: all 0.3s ease;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-        }
-
-        .dashboard-card {
-            border-radius: 1.2rem;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .bg-gradient-blue {
-            background: linear-gradient(to right, #4facfe, #00f2fe);
-            color: white;
-        }
-
-        .bg-gradient-yellow {
-            background: linear-gradient(to right, #f9d423, #ff4e50);
-            color: white;
-        }
-
-        .bg-gradient-green {
-            background: linear-gradient(to right, #11998e, #38ef7d);
-            color: white;
-        }
-
-        .custom-btn {
-            min-width: 180px;
-            border-radius: 0.6rem;
-        }
-
-            .custom-btn:hover {
-                opacity: 0.9;
-                transform: translateY(-2px);
-                transition: 0.2s ease-in-out;
-            }
     </style>
 }
 
-<h2 class="mb-4"><i class="bi bi-house-door-fill text-primary"></i> Ev Sahibi Paneli</h2>
+<div class="min-h-screen bg-slate-50/50 p-4 md:p-8">
+    <div class="max-w-[1600px] mx-auto mb-8 flex justify-between items-end">
+        <div>
+            <h2 class="text-3xl font-bold text-slate-900 mb-1">Hoş geldiniz! 👋</h2>
+            <p class="text-slate-500">TinyHouse işletmenizin bugünkü özeti ve performansı.</p>
+        </div>
+        <a asp-controller="Kullanici" asp-action="Cikis" class="flex items-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50 rounded-xl transition-all font-medium text-sm">
+            <i data-lucide="log-out" class="w-4 h-4"></i> Çıkış Yap
+        </a>
+    </div>
 
-<div class="row g-4">
-    <div class="col-md-4 fade-in-up">
-        <div class="card dashboard-card hover-grow shadow bg-gradient-blue border-0">
-            <div class="card-body">
-                <h5 class="card-title fw-bold"><i class="bi bi-house-fill me-2"></i>Toplam İlan</h5>
-                <h2>@Model.ToplamEv</h2>
+    <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+
+        <div class="bg-white rounded-[24px] p-6 shadow-sm border border-slate-200/60 relative overflow-hidden group">
+            <div class="flex items-center justify-between mb-4">
+                <div class="p-3 bg-blue-50 text-blue-600 rounded-2xl group-hover:scale-110 transition-transform">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                </div>
+                <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-3 py-1 rounded-full uppercase">Aktif İlanlar</span>
             </div>
+            <h3 class="text-4xl font-bold text-slate-900">@Model.ToplamEv</h3>
+            <p class="text-slate-500 text-sm mt-1">Sistemdeki toplam portföyünüz</p>
+        </div>
+
+        <div class="bg-white rounded-[24px] p-6 shadow-sm border border-slate-200/60 group">
+            <div class="flex items-center justify-between mb-4">
+                <div class="p-3 bg-orange-50 text-orange-600 rounded-2xl group-hover:scale-110 transition-transform">
+                    <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                </div>
+                @if (Model.BekleyenRezervasyon > 0)
+                {
+                    <span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-3 py-1 rounded-full animate-pulse">
+                        @Model.BekleyenRezervasyon YENİ TALEP
+                    </span>
+                }
+            </div>
+            <h3 class="text-4xl font-bold text-slate-900">@Model.ToplamRezervasyon</h3>
+            <p class="text-slate-500 text-sm mt-1">Toplam alınan rezervasyon</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-[#2D5F3F] to-[#1a3d28] rounded-[24px] p-6 text-white shadow-lg shadow-emerald-900/20 relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-110"></div>
+            <div class="flex items-center justify-between mb-4 relative z-10">
+                <div class="p-3 bg-white/20 backdrop-blur-md rounded-2xl">
+                    <i data-lucide="banknote" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="text-[10px] font-bold bg-emerald-400/20 text-emerald-200 px-3 py-1 rounded-full border border-emerald-400/30 uppercase">Tahsil Edilen</span>
+            </div>
+            <h3 class="text-4xl font-bold relative z-10">₺@Model.ToplamGelir</h3>
+            <p class="text-emerald-100/80 text-sm mt-1 relative z-10">Kazanılan toplam bakiye</p>
         </div>
     </div>
-    <div class="col-md-4 fade-in-up">
-        <div class="card dashboard-card hover-grow shadow bg-gradient-yellow border-0">
-            <div class="card-body">
-                <h5 class="card-title fw-bold"><i class="bi bi-calendar-check-fill me-2"></i>Rezervasyonlar</h5>
-                <h2>@Model.ToplamRezervasyon</h2>
-                <p class="mb-2">Bekleyen: <strong>@Model.BekleyenRezervasyon</strong></p>
-                <a href="/Rezervasyon/Index" class="btn btn-light btn-sm mt-2">📅 Talepleri Gör</a>
+
+    <div class="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <div class="lg:col-span-2 bg-white rounded-[24px] shadow-sm border border-slate-200/60 p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="message-square" class="w-5 h-5 text-[#2D5F3F]"></i> Son Yorumlar
+                </h3>
+                <a href="/Yorum/EvSahibiYorumlar" class="text-sm font-semibold text-[#2D5F3F] hover:underline">Tümünü Gör</a>
             </div>
+
+            @if (Model.SonYorumlar == null || Model.SonYorumlar.Count == 0)
+            {
+                <div class="py-12 flex flex-col items-center justify-center text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                    <i data-lucide="message-circle-off" class="w-12 h-12 text-slate-300 mb-3"></i>
+                    <p class="text-slate-500 font-medium text-lg">Henüz yorum bulunmamaktadır.</p>
+                </div>
+            }
+            else
+            {
+                <div class="space-y-4">
+                    @foreach (var yorum in Model.SonYorumlar)
+                    {
+                        <div class="p-5 bg-slate-50/50 rounded-2xl border border-slate-100 hover:border-[#2D5F3F]/30 transition-all">
+                            <div class="flex justify-between items-start mb-2">
+                                <p class="text-slate-700 italic font-medium leading-relaxed">"@yorum.YorumMetni"</p>
+                                <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-lg shadow-sm border border-slate-100">
+                                    <i data-lucide="star" class="w-3 h-3 text-yellow-500 fill-yellow-500"></i>
+                                    <span class="text-xs font-bold text-slate-700">@yorum.Puan/5</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-4">
+                                <i data-lucide="clock" class="w-3 h-3"></i> @yorum.YorumTarihi.ToShortDateString()
+                            </div>
+
+                            @if (string.IsNullOrEmpty(yorum.Yanit))
+                            {
+                                <form method="post" asp-controller="Yorum" asp-action="Yanitla" class="flex gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="YorumID" value="@yorum.YorumID" />
+                                    <input type="text" name="Yanit" class="flex-1 bg-white px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-[#2D5F3F] outline-none text-sm transition-all" placeholder="Yanıtınızı buraya yazın..." required />
+                                    <button type="submit" class="bg-[#2D5F3F] text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-[#234a31] transition-colors">Gönder</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="bg-emerald-50/50 p-3 rounded-xl border-l-4 border-[#2D5F3F]">
+                                    <span class="text-[10px] font-bold text-[#2D5F3F] uppercase block mb-1">Sizin Yanıtınız</span>
+                                    <p class="text-slate-700 text-sm">@yorum.Yanit</p>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
         </div>
-    </div>
-    <div class="col-md-4 fade-in-up">
-        <div class="card dashboard-card hover-grow shadow bg-gradient-green border-0">
-            <div class="card-body">
-                <h5 class="card-title fw-bold"><i class="bi bi-cash-coin me-2"></i>Toplam Gelir</h5>
-                <h2>@Model.ToplamGelir ₺</h2>
+
+        <div class="space-y-6">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2 px-2">
+                <i data-lucide="zap" class="w-5 h-5 text-yellow-500 fill-yellow-500"></i> Hızlı İşlemler
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="/Ev/Listele" class="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-slate-200 hover:border-[#2D5F3F] hover:shadow-md transition-all group">
+                    <div class="p-3 bg-slate-50 rounded-xl mb-2 group-hover:bg-[#2D5F3F] group-hover:text-white transition-colors">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 group-hover:text-[#2D5F3F]">İlan Yönetimi</span>
+                </a>
+                <a href="/Ev/Ekle" class="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-slate-200 hover:border-[#2D5F3F] hover:shadow-md transition-all group text-[#2D5F3F]">
+                    <div class="p-3 bg-emerald-50 rounded-xl mb-2 group-hover:bg-[#2D5F3F] group-hover:text-white transition-colors">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-[11px] font-bold group-hover:text-[#2D5F3F]">Yeni İlan</span>
+                </a>
+                <a href="/Rezervasyon/EvSahibiRezervasyonlarim" class="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-slate-200 hover:border-[#2D5F3F] hover:shadow-md transition-all group">
+                    <div class="p-3 bg-slate-50 rounded-xl mb-2 group-hover:bg-[#2D5F3F] group-hover:text-white transition-colors">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 group-hover:text-[#2D5F3F]">Talepler</span>
+                </a>
+                <a href="/Odeme/Index" class="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-slate-200 hover:border-[#2D5F3F] hover:shadow-md transition-all group">
+                    <div class="p-3 bg-slate-50 rounded-xl mb-2 group-hover:bg-[#2D5F3F] group-hover:text-white transition-colors">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-600 group-hover:text-[#2D5F3F]">Ödemeler</span>
+                </a>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
+                <i data-lucide="sparkles" class="absolute -right-2 -bottom-2 w-24 h-24 opacity-20"></i>
+                <h4 class="font-bold text-lg mb-2">Gelirinizi Artırın!</h4>
+                <p class="text-indigo-100 text-xs leading-relaxed mb-4">Yeni analiz araçlarımızla hangi ilanlarınızın daha çok tıklandığını görün.</p>
+                <button class="w-full py-2 bg-white/20 backdrop-blur-md rounded-xl text-xs font-bold hover:bg-white/30 transition-all">Hemen İncele</button>
             </div>
         </div>
     </div>
 </div>
 
-<hr class="my-4" />
-
-<h4 class="mb-3"><i class="bi bi-chat-dots-fill"></i> Son Yorumlar</h4>
-@if (Model.SonYorumlar.Count == 0)
-{
-    <div class="alert alert-info d-flex align-items-center" role="alert">
-        <i class="bi bi-info-circle-fill me-2"></i>
-        Henüz yorum bulunmamaktadır.
-    </div>
+@section Scripts {
+    <script>
+        // Lucide ikonlarını sayfaya yerleştirir
+        lucide.createIcons();
+    </script>
 }
-else
-{
-    <ul class="list-group mb-4">
-        @foreach (var yorum in Model.SonYorumlar)
-        {
-            <li class="list-group-item"><i class="bi bi-chat-left-quote me-2 text-secondary"></i> @yorum</li>
-        }
-    </ul>
-}
-
-<div class="d-flex flex-wrap gap-2 mt-4">
-    <a href="/Ev/Listele" class="btn btn-outline-primary custom-btn"><i class="bi bi-card-list"></i> İlanlarımı Yönet</a>
-    <a href="/Ev/Ekle" class="btn btn-outline-success custom-btn"><i class="bi bi-plus-circle"></i> Yeni İlan Ekle</a>
-    <a href="/Yorum/Index" class="btn btn-outline-info custom-btn"><i class="bi bi-chat-text"></i> Yorumları Gör</a>
-    <a href="/Rezervasyon/Index" class="btn btn-outline-info custom-btn"><i class="bi bi-calendar-event"></i> Rezervasyonları Gör</a>
-    <a href="/Odeme/Index" class="btn btn-outline-warning custom-btn"><i class="bi bi-wallet2"></i> Ödeme Geçmişi</a>
-    <a href="/Gelir/Index" class="btn btn-outline-dark custom-btn"><i class="bi bi-bar-chart-fill"></i> Gelir Raporu</a>
-</div>

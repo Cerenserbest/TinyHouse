@@ -13,7 +13,7 @@ namespace TinyHouseReservation.Controllers
         {
             _databaseHelper = new DatabaseHelper();
         }
-        // GET: Account/Login
+        
         public ActionResult Login()
         {
             return View();
@@ -27,9 +27,10 @@ namespace TinyHouseReservation.Controllers
                 var kullanici = _databaseHelper.GetKullaniciByEmailAndSifre(email, sifre);
                 if (kullanici != null && kullanici.RolID == 1)
                 {
-                    // Admin başarılı giriş
+                    
                     return RedirectToAction("Index", "Admin");
                 }
+
 
                 ViewBag.Hata = "Geçersiz giriş!";
                 return View();

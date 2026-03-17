@@ -1,30 +1,87 @@
 ﻿@model List<TinyHouseReservation.Models.Yorum>
 
-<h2>Yorumlar</h2>
+@{
+    ViewData["Title"] = "Yorumlar";
+}
 
-@if (Model.Count == 0)
-{
-    <p>Bu ev için henüz yorum yapılmamış.</p>
-}
-else
-{
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Puan</th>
-                <th>Yorum</th>
-                <th>Tarih</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var yorum in Model)
-            {
-                <tr>
-                    <td>@yorum.Puan / 5</td>
-                    <td>@yorum.YorumMetni</td>
-                    <td>@yorum.YorumTarihi.ToShortDateString()</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+<style>
+    body {
+        background-color: #e3eaf0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .yorum-kapsayici {
+        max-width: 1000px;
+        margin: 40px auto;
+    }
+
+    .yorum-kart {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 20px;
+    }
+
+    .yorum-resim {
+        flex: 0 0 150px;
+    }
+
+        .yorum-resim img {
+            width: 150px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+    .yorum-icerik {
+        flex-grow: 1;
+    }
+
+        .yorum-icerik h5 {
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .yorum-icerik p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+    .yorum-footer {
+        margin-top: 10px;
+        font-size: 0.85rem;
+        color: gray;
+    }
+</style>
+
+<div class="yorum-kapsayici">
+    <h2 class="text-center mb-4">Yorumlar</h2>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">Bu ev için henüz yorum yapılmamış.</div>
+    }
+    else
+    {
+        @foreach (var yorum in Model)
+        {
+            <div class="yorum-kart">
+                <div class="yorum-resim">
+                    <img src="@yorum.Ev?.GorselYolu" alt="@yorum.Ev?.Baslik">
+                </div>
+                <div class="yorum-icerik">
+                    <h5>@yorum.Ev?.Baslik</h5>
+                    <p><strong>Puan:</strong> @yorum.Puan / 5</p>
+                    <p>@yorum.YorumMetni</p>
+                    <div class="yorum-footer">
+                        <span>@yorum.YorumTarihi.ToShortDateString()</span>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

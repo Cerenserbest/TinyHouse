@@ -2,48 +2,177 @@
 
 @{
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Rezervasyon Listesi";
 }
 
-<h2>Rezervasyon Listesi</h2>
+<style>
+    /* Tablo Konteynırı */
+    .table-container {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
 
-<div class="mb-3">
-    <a href="/Admin/Rezervasyonlar?durum=aktif" class="btn btn-outline-success me-2">Aktif Rezervasyonlar</a>
-    <a href="/Admin/Rezervasyonlar?durum=iptal" class="btn btn-outline-danger">İptal Edilenler</a>
+    /* Modern Badge (Rozet) Renkleri */
+    .badge-soft-success {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        border: none;
+    }
+
+    .badge-soft-danger {
+        background-color: #ffebee;
+        color: #c62828;
+        border: none;
+    }
+
+    .badge-soft-warning {
+        background-color: #fff8e1;
+        color: #f9a825;
+        border: none;
+    }
+
+    /* Tablo Stil Ayarları */
+    .table thead th {
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        padding: 1.2rem 1rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .table tbody tr:hover {
+        background-color: #fcfdfe;
+        transition: 0.2s;
+    }
+
+    /* Kullanıcı İkonu (Figma'daki gibi) */
+    .user-avatar {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, #6e8efb, #a777e3);
+        color: white;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 0.8rem;
+    }
+
+    /* Buton Modernizasyonu */
+    .btn-action {
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: 0.3s;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold m-0" style="color: #1a237e;">Rezervasyon Yönetimi</h2>
+            <p class="text-muted small m-0">Tüm rezervasyon süreçlerini buradan takip edebilirsiniz.</p>
+        </div>
+
+        <div class="bg-white p-1 rounded-pill shadow-sm border">
+            <a href="/Admin/Rezervasyonlar?durum=aktif"
+               class="btn btn-sm rounded-pill px-4 @(Context.Request.Query["durum"] == "aktif" ? "btn-primary shadow-sm" : "btn-light")">
+                Aktif
+            </a>
+            <a href="/Admin/Rezervasyonlar?durum=iptal"
+               class="btn btn-sm rounded-pill px-4 @(Context.Request.Query["durum"] == "iptal" ? "btn-primary shadow-sm" : "btn-light")">
+                İptal Edilenler
+            </a>
+            <a href="/Admin/Rezervasyonlar"
+               class="btn btn-sm rounded-pill px-4 @(string.IsNullOrEmpty(Context.Request.Query["durum"]) ? "btn-primary shadow-sm" : "btn-light")">
+                Tümü
+            </a>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Kullanıcı</th>
+                        <th>Tiny House</th>
+                        <th>Giriş / Çıkış</th>
+                        <th class="text-center">Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td><span class="text-muted font-monospace">#@r.RezervasyonID.ToString().PadLeft(4, '0')</span></td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar me-3">@(r.KullaniciAd?.Substring(0, 1).ToUpper() ?? "U")</div>
+                                    <span class="fw-bold text-dark">@r.KullaniciAd</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fw-semibold">@r.EvBaslik</span>
+                            </td>
+                            <td>
+                                <div class="small">
+                                    <span class="text-dark fw-bold">@r.BaslangicTarihi.ToString("dd.MM.yyyy")</span>
+                                    <br />
+                                    <span class="text-muted">@r.BitisTarihi.ToString("dd.MM.yyyy")</span>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                @if (r.Durum == "Onaylandi" || r.Durum == "Aktif")
+                                {
+                                    <span class="badge badge-soft-success px-3 py-2 rounded-pill">Onaylandı</span>
+                                }
+                                else if (r.Durum == "İptal" || r.Durum == "Iptal")
+                                {
+                                    <span class="badge badge-soft-danger px-3 py-2 rounded-pill">İptal Edildi</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-soft-warning px-3 py-2 rounded-pill">Beklemede</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="/Admin/RezervasyonDetay/@r.RezervasyonID" class="btn btn-sm btn-outline-info btn-action">
+                                        <i class="bi bi-eye-fill me-1"></i> Detay
+                                    </a>
+
+                                    @if (r.Durum != "İptal" && r.Durum != "Iptal")
+                                    {
+                                        <form asp-action="RezervasyonIptal" method="post" class="d-inline" onsubmit="return confirm('Bu rezervasyonu iptal etmek istediğinize emin misiniz?')">
+                                            <input type="hidden" name="id" value="@r.RezervasyonID" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger btn-action">
+                                                <i class="bi bi-x-circle-fill me-1"></i> İptal Et
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
-
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Rezervasyon ID</th>
-            <th>Kullanıcı</th>
-            <th>Ev</th>
-            <th>Başlangıç Tarihi</th>
-            <th>Bitiş Tarihi</th>
-            <th>Durum</th>
-            <th>İşlem</th>
-            <th>Detay</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model)
-        {
-            <tr>
-                <td>@r.RezervasyonID</td>
-                <td>@r.KullaniciAd</td>
-                <td>@r.EvBaslik</td>
-                <td>@r.BaslangicTarihi.ToShortDateString()</td>
-                <td>@r.BitisTarihi.ToShortDateString()</td>
-                <td>@r.Durum</td> <!-- veya @r.Durum == "Aktif" ? "Onaylı" : "Beklemede" -->
-                <td>
-                    <form asp-action="RezervasyonIptal" method="post">
-                        <input type="hidden" name="id" value="@r.RezervasyonID" />
-                        <button type="submit" class="btn btn-sm btn-danger">İptal Et</button>
-                    </form>
-                </td>
-                <td>
-                    <a href="/Admin/RezervasyonDetay/@r.RezervasyonID" class="btn btn-sm btn-info">Detay</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>

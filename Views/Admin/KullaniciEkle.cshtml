@@ -1,47 +1,193 @@
-﻿@{
-    Layout = "~/Views/Shared/_AdminLayout.cshtml";
-}
-@model TinyHouseReservation.Models.Kullanici
+﻿@model TinyHouseReservation.Models.Kullanici
 
 @{
-    ViewData["Title"] = "Kullanıcı Ekle";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Yeni Kullanıcı Ekle";
 }
 
-<h2>@ViewData["Title"]</h2>
-<form method="get" action="/Admin/KullanicilariListele" class="mb-3">
-    <input type="text" name="arama" class="form-control" placeholder="Ad, Soyad, Email ara..." />
-    <button type="submit" class="btn btn-primary mt-2">Ara</button>
-</form>
+<style>
+    /* Form Konteynırı */
+    .form-card-container {
+        max-width: 850px;
+        margin: 2rem auto;
+    }
 
+    .premium-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f0f2f5;
+        overflow: hidden;
+    }
 
-<form method="post" asp-action="KullaniciEkle">
-    <div class="form-group">
-        <label for="Ad">Ad</label>
-        <input type="text" id="Ad" name="Ad" class="form-control" required />
+    /* Form Başlığı */
+    .card-header-custom {
+        padding: 2rem;
+        background: linear-gradient(to right, #f8f9fa, #ffffff);
+        border-bottom: 1px solid #eee;
+    }
+
+    .header-icon {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: 0 8px 16px rgba(26, 35, 126, 0.2);
+    }
+
+    /* Input Tasarımları */
+    .custom-label {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .input-wrapper {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #adb5bd;
+            font-size: 1.1rem;
+            z-index: 10;
+        }
+
+    .form-control-premium {
+        height: 52px;
+        padding-left: 45px;
+        border-radius: 12px;
+        border: 2px solid #f1f3f5;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+
+        .form-control-premium:focus {
+            background-color: #fff;
+            border-color: #1a237e;
+            box-shadow: 0 0 0 4px rgba(26, 35, 126, 0.05);
+            outline: none;
+        }
+
+    /* Bilgi Kutusu */
+    .info-alert {
+        background-color: #e3f2fd;
+        border: 1px solid #bbdefb;
+        border-radius: 15px;
+        padding: 1rem;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 2rem;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="mb-3">
+        <a href="/Admin/KullanicilariListele" class="text-decoration-none text-muted small fw-bold">
+            <i class="bi bi-arrow-left me-1"></i> Kullanıcı Listesine Dön
+        </a>
     </div>
 
-    <div class="form-group">
-        <label for="Soyad">Soyad</label>
-        <input type="text" id="Soyad" name="Soyad" class="form-control" required />
-    </div>
+    <div class="form-card-container">
+        <div class="premium-card">
+            <div class="card-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="header-icon">
+                        <i class="bi bi-person-plus-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold m-0" style="color: #1a237e;">Profil Bilgileri</h4>
+                        <p class="text-muted small m-0">Yeni kullanıcının detay bilgilerini girin.</p>
+                    </div>
+                </div>
+            </div>
 
-    <div class="form-group">
-        <label for="Email">Email</label>
-        <input type="email" id="Email" name="Email" class="form-control" required />
-    </div>
+            <div class="p-4 p-md-5">
+                <form method="post" asp-action="KullaniciEkle">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="custom-label">Ad</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-person"></i>
+                                <input type="text" asp-for="Ad" class="form-control form-control-premium" placeholder="Adınızı girin" required />
+                            </div>
+                        </div>
 
-    <div class="form-group">
-        <label for="Sifre">Şifre</label>
-        <input type="password" id="Sifre" name="Sifre" class="form-control" required />
-    </div>
+                        <div class="col-md-6">
+                            <label class="custom-label">Soyad</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-person"></i>
+                                <input type="text" asp-for="Soyad" class="form-control form-control-premium" placeholder="Soyadınızı girin" required />
+                            </div>
+                        </div>
 
-    <div class="form-group">
-        <label for="RolID">Rol</label>
-        <select id="RolID" name="RolID" class="form-control" required>
-            <option value="1">Admin</option>
-            <option value="2">User</option>
-        </select>
-    </div>
+                        <div class="col-md-12">
+                            <label class="custom-label">E-posta Adresi</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-envelope"></i>
+                                <input type="email" asp-for="Email" class="form-control form-control-premium" placeholder="ornek@email.com" required />
+                            </div>
+                        </div>
 
-    <button type="submit" class="btn btn-primary">Kullanıcı Ekle</button>
-</form>
+                        <div class="col-md-6">
+                            <label class="custom-label">Şifre</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-lock"></i>
+                                <input type="password" asp-for="Sifre" class="form-control form-control-premium" placeholder="••••••••" required />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="custom-label">Kullanıcı Rolü</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-shield-check" style="z-index: 10;"></i>
+                                <select asp-for="RolID" class="form-control form-control-premium shadow-none" required>
+                                    <option value="" disabled selected>Rol seçin</option>
+                                    <option value="1">Admin (Tam Yetki)</option>
+                                    <option value="2">Ev Sahibi (İlan Sahibi)</option>
+                                    <option value="3">Müşteri (Kiracı)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-alert">
+                        <i class="bi bi-info-circle-fill text-primary"></i>
+                        <p class="small text-primary-emphasis m-0">
+                            <strong>Bilgilendirme:</strong> Yeni kullanıcılar varsayılan olarak <b>aktif</b> durumda kaydedilir. Daha sonra kullanıcı listesinden durumunu değiştirebilirsiniz.
+                        </p>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-lg" style="background-color: #1a237e; border:none;">
+                                <i class="bi bi-check2-circle me-2"></i> Kullanıcıyı Kaydet
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/Admin/KullanicilariListele" class="btn btn-outline-secondary w-100 py-3 rounded-pill fw-semibold">
+                                <i class="bi bi-x-lg me-1"></i> İptal
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-4 p-3 rounded-4 bg-success-subtle border border-success-subtle text-center">
+            <small class="text-success-emphasis fw-medium">
+                <i class="bi bi-shield-fill-check me-1"></i> Kullanıcı kaydedildikten sonra sistem paneline erişim sağlayabilir.
+            </small>
+        </div>
+    </div>
+</div>

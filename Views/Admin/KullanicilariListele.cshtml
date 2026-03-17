@@ -2,70 +2,216 @@
 
 @{
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Kullanıcı Yönetimi";
 }
 
-<h2>Kullanıcı Listesi</h2>@if (TempData["Mesaj"] != null)
-{
-    <div class="alert alert-success">@TempData["Mesaj"]</div>
-}
-@if (TempData["Hata"] != null)
-{
-    <div class="alert alert-danger">@TempData["Hata"]</div>
-}
+<style>
+    /* Üst İstatistik Kartları */
+    .user-stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        border: 1px solid #f0f2f5;
+    }
 
+    /* Tablo Tasarımı */
+    .user-table-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
 
-<form method="get" asp-action="KullanicilariListele" class="mb-3">
-    <input type="text" name="arama" placeholder="Ad, Soyad veya E-posta" class="form-control" style="width: 300px; display:inline-block;" />
-    <button type="submit" class="btn btn-primary">Ara</button>
-</form>
+    .table thead th {
+        background-color: #f8f9fa;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+        padding: 1.2rem 1rem;
+        border: none;
+    }
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Ad</th>
-            <th>Soyad</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th>Durum</th>
-            <th>İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var k in Model)
-        {
-            <tr>
-                <td>@k.Ad</td>
-                <td>@k.Soyad</td>
-                <td>@k.Email</td>
-                <td>@k.RolID</td>
-                <td>
-                    <div>
-                        <form asp-action="KullaniciDurumGuncelle" method="post" style="display:inline;">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@k.KullaniciID" />
-                            <button type="submit" class="btn btn-sm @(k.Durum ? "btn-success" : "btn-secondary")">
-                                @(k.Durum ? "Aktif" : "Pasif")
-                            </button>
-                        </form>
-                    </div>
-                </td>
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
 
-                <td>
-                    <a asp-action="KullaniciDuzenle" asp-route-id="@k.KullaniciID" class="btn btn-primary btn-sm">Düzenle</a>
-                    <form asp-action="KullaniciSil" method="post" style="display:inline;">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="id" value="@k.KullaniciID" />
-                        <button type="submit" class="btn btn-danger btn-sm">Sil</button>
-                    </form>
-                </td>
-            </tr>
+    /* Avatar ve Badge Stilleri */
+    .avatar-circle {
+        width: 42px;
+        height: 42px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .role-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Arama Barı */
+    .search-bar-custom {
+        height: 50px;
+        border-radius: 12px;
+        border: 2px solid #eee;
+        padding-left: 45px;
+        transition: 0.3s;
+    }
+
+        .search-bar-custom:focus {
+            border-color: #1a237e;
+            box-shadow: none;
         }
-    </tbody>
-</table>
+</style>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-warning mt-3">
-        Aradığınız kriterlere uygun kullanıcı bulunamadı.
+<div class="container-fluid py-4">
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold m-0" style="color: #1a237e;">Kullanıcı Listesi</h2>
+            <p class="text-muted small">Sistemdeki tüm kullanıcıları yönetin ve rollerini düzenleyin.</p>
+        </div>
+        <a href="@Url.Action("KullaniciEkle", "Admin")" class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <i class="bi bi-person-plus me-2"></i> Yeni Kullanıcı Ekle
+        </a>
     </div>
-}
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="user-stat-card d-flex align-items-center gap-3">
+                <div class="bg-blue-100 p-3 rounded-3 text-primary"><i class="bi bi-people fs-4"></i></div>
+                <div>
+                    <div class="text-muted small fw-bold">TOPLAM KULLANICI</div>
+                    <h4 class="fw-bold m-0">@Model.Count</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="user-stat-card d-flex align-items-center gap-3">
+                <div class="bg-success-100 p-3 rounded-3 text-success"><i class="bi bi-person-check fs-4"></i></div>
+                <div>
+                    <div class="text-muted small fw-bold">AKTİF HESAPLAR</div>
+                    <h4 class="fw-bold m-0">@Model.Count(k => k.Durum)</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="user-stat-card d-flex align-items-center gap-3">
+                <div class="bg-purple-100 p-3 rounded-3 text-purple"><i class="bi bi-shield-lock fs-4"></i></div>
+                <div>
+                    <div class="text-muted small fw-bold">YÖNETİCİ SAYISI</div>
+                    <h4 class="fw-bold m-0">@Model.Count(k => k.RolID == 1)</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Mesaj"]
+        </div>
+    }
+
+    <div class="bg-white p-3 rounded-4 shadow-sm mb-4">
+        <form method="get" asp-action="KullanicilariListele" class="position-relative">
+            <i class="bi bi-search position-absolute text-muted" style="left: 20px; top: 16px;"></i>
+            <div class="d-flex gap-2">
+                <input type="text" name="arama" class="form-control search-bar-custom" placeholder="Ad, Soyad veya E-posta ile ara..." value="@Context.Request.Query["arama"]">
+                <button type="submit" class="btn btn-dark rounded-xl px-4">Ara</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="user-table-container">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Kullanıcı</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Durum</th>
+                        <th class="text-end pe-4">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var k in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle me-3">
+                                        @(k.Ad.Substring(0, 1).ToUpper() + k.Soyad.Substring(0, 1).ToUpper())
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark text-capitalize">@k.Ad @k.Soyad</div>
+                                        <small class="text-muted">ID: #@k.KullaniciID</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="text-secondary small">@k.Email</span></td>
+                            <td>
+                                @if (k.RolID == 1)
+                                {
+                                    <span class="badge bg-indigo-subtle text-indigo border-indigo role-badge" style="background:#e0e7ff; color:#4338ca;">Admin</span>
+                                }
+                                else if (k.RolID == 2)
+                                {
+                                    <span class="badge bg-purple-subtle text-purple role-badge" style="background:#f3e8ff; color:#7e22ce;">Ev Sahibi</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-teal-subtle text-teal role-badge" style="background:#f0fdfa; color:#0f766e;">Müşteri</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="KullaniciDurumGuncelle" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@k.KullaniciID" />
+                                    <button type="submit" class="btn btn-sm rounded-pill px-3 @(k.Durum ? "btn-success" : "btn-outline-secondary")" style="font-size: 0.7rem; font-weight: 700;">
+                                        <i class="bi bi-circle-fill me-1" style="font-size: 0.4rem;"></i>
+                                        @(k.Durum ? "AKTİF" : "PASİF")
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a asp-action="KullaniciDuzenle" asp-route-id="@k.KullaniciID" class="btn btn-light btn-sm rounded-8 border shadow-sm">
+                                        <i class="bi bi-pencil text-primary"></i>
+                                    </a>
+                                    <form asp-action="KullaniciSil" method="post" onsubmit="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@k.KullaniciID" />
+                                        <button type="submit" class="btn btn-light btn-sm rounded-8 border shadow-sm">
+                                            <i class="bi bi-trash text-danger"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-search display-1 text-muted opacity-25"></i>
+                <h5 class="mt-3 text-muted">Aradığınız kriterlere uygun kullanıcı bulunamadı.</h5>
+            </div>
+        }
+    </div>
+</div>

@@ -2,10 +2,10 @@
 
 builder.Services.AddControllersWithViews();
 
-// Session servisini ekle
+
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // Oturum süresi
+    options.IdleTimeout = TimeSpan.FromMinutes(30); 
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
@@ -17,7 +17,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseSession();  // **Mutlaka burada olmalı**
+app.UseSession();  
 app.UseAuthentication();
 app.UseAuthorization();
 

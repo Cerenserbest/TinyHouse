@@ -8,28 +8,28 @@ namespace TinyHouseReservation.Controllers
     {
         private readonly KullaniciRepository _repo = new KullaniciRepository();
 
-        // Kullanıcıları listelemek için
+        
         public IActionResult Index()
         {
             var kullanicilar = _repo.GetAll();
             return View(kullanicilar);
         }
 
-        // GET: Kullanici/Ekle
+        
         [HttpGet]
-        public IActionResult Ekle()
+        public IActionResult Kayit()
         {
             return View();
         }
 
-        // ✅ GET: Kullanici/Giris – Formu ilk açtığında çalışır
+        
         [HttpGet]
         public IActionResult Giris()
         {
             return View();
         }
 
-        // ✅ POST: Kullanici/Giris – Form gönderilince çalışır
+        
         [HttpPost]
         public IActionResult Giris(string email, string sifre)
         {
@@ -45,7 +45,7 @@ namespace TinyHouseReservation.Controllers
                 {
                     case 1: return RedirectToAction("Index", "Admin");
                     case 2: return RedirectToAction("Index", "Ev");
-                    case 3: return RedirectToAction("Index", "Kiraci");
+                    case 3: return RedirectToAction("EvAra", "Kiraci");
                 }
             }
 
@@ -53,18 +53,32 @@ namespace TinyHouseReservation.Controllers
             return View();
         }
 
-        // POST: Kullanici/Ekle
         [HttpPost]
-        public IActionResult Ekle(Kullanici k)
+        public IActionResult Kayit(Kullanici k)
         {
+            // Veritabanında bu e-posta adresi var mı kontrol et
+            var mevcutKullanici = _repo.GetAll().FirstOrDefault(u => u.Email == k.Email);
+
+            if (mevcutKullanici != null)
+            {
+                // Eğer varsa, hata mesajı hazırla ve sayfayı geri döndür
+                ViewBag.Hata = "Bu e-posta adresi zaten kullanımda!";
+                return View(k);
+            }
+
             if (ModelState.IsValid)
             {
                 _repo.Ekle(k);
-                TempData["Mesaj"] = "Kayıt başarılı! Kullanıcı bilgilerini girerek giriş yapabilirsiniz.";
-                return RedirectToAction("Index", "Home"); // Ana sayfaya yönlendir
+                TempData["Mesaj"] = "Kayıt başarılı! Giriş yapabilirsiniz.";
+                return RedirectToAction("Giris", "Kullanici");
             }
+
             return View(k);
         }
-
+        public IActionResult Cikis()
+        {
+            HttpContext.Session.Clear(); 
+            return RedirectToAction("Giris", "Kullanici"); 
+        }
     }
 }
